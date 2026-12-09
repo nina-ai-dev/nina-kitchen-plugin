@@ -43,7 +43,7 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
 config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)
-  - {key: mealie_url, label: "Mealie's address", kind: url, help: "where your Mealie answers, e.g. http://mealie.local:9000; empty: no Mealie"}
+  - {key: mealie_url, label: "Mealie's address", kind: url, help: "where your Mealie answers, e.g. http://mealie.example:9000; empty: no Mealie"}
   - {key: mealie_token, label: "Mealie's API token", kind: secret, help: "Mealie: your profile, API Tokens, Generate"}
-  - {key: grocy_url, label: "Grocy's address", kind: url, help: "where your Grocy answers, e.g. http://grocy.local; empty: no Grocy"}
+  - {key: grocy_url, label: "Grocy's address", kind: url, help: "where your Grocy answers, e.g. http://grocy.example; empty: no Grocy"}
   - {key: grocy_key, label: "Grocy's API key", kind: secret, help: "Grocy: the wrench menu, Manage API keys, Add"}
