@@ -1,4 +1,4 @@
-nina-provisioning-plugin
+nina-kitchen-plugin
 Copyright © 2026 ibnHatab. Licensed under the GNU General Public License v3 (LICENSE).
 
 It talks to the person's own Mealie (AGPL-3.0) and Grocy (MIT) over their HTTP APIs; it contains no code of either.

@@ -1,4 +1,4 @@
-module github.com/nina-ai-dev/nina-provisioning-plugin
+module github.com/nina-ai-dev/nina-kitchen-plugin
 
 go 1.26.0
 

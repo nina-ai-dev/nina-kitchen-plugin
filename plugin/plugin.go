@@ -1,4 +1,4 @@
-// Package plugin is Nina's provisioning plugin: the person's own Mealie (shopping lists, recipes, the week's meals)
+// Package plugin is Nina's kitchen plugin: the person's own Mealie (shopping lists, recipes, the week's meals)
 // and Grocy (what is in stock, what runs short, its shopping list), each at the address and with the API token the
 // person set on the plugin's card. It answers in the terms of her ontology's provisioning field (nina-narratives
 // ontology/fields/provisioning.yaml): list, item, recipe, ingredient, week plan, supply. Its deeds are a list's
@@ -13,7 +13,7 @@ import (
 )
 
 // Version is plugin.yaml's (a test checks it against it).
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // Host is Nina's facilities as the plugin uses them.
 type Host interface {
@@ -84,31 +84,31 @@ func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
 func (p *Plugin) Tool(name string, args []byte) (string, error) {
 	var err error
 	switch name {
-	case "provisions_lists":
+	case "kitchen_lists":
 		err = p.lists()
-	case "provisions_items":
+	case "kitchen_items":
 		err = p.items(args)
-	case "provisions_add":
+	case "kitchen_add":
 		err = p.add(args)
-	case "provisions_remove":
+	case "kitchen_remove":
 		err = p.remove(args)
-	case "provisions_recipes":
+	case "kitchen_recipes":
 		err = p.recipes(args)
-	case "provisions_recipe":
+	case "kitchen_recipe":
 		err = p.recipe(args)
-	case "provisions_recipe_to_list":
+	case "kitchen_recipe_to_list":
 		err = p.recipeToList(args)
-	case "provisions_week":
+	case "kitchen_week":
 		err = p.week(args)
-	case "provisions_plan":
+	case "kitchen_plan":
 		err = p.plan(args)
-	case "provisions_stock":
+	case "kitchen_stock":
 		err = p.stock(args)
 	default:
 		return "", errors.New("no tool " + name)
 	}
 	if err != nil {
-		p.H.Log("provisioning: " + name + ": " + err.Error()) // never a token: the reasons carry none
+		p.H.Log("kitchen: " + name + ": " + err.Error()) // never a token: the reasons carry none
 		return "", err
 	}
 	return string(p.out), nil
@@ -117,7 +117,7 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 // need: the service, or why it cannot be asked.
 func need(s service) error {
 	if !s.on() {
-		return errors.New(s.name + " is not set up: its address and API token go on the provisioning plugin's card in Nina's Settings")
+		return errors.New(s.name + " is not set up: its address and API token go on the kitchen plugin's card in Nina's Settings")
 	}
 	return nil
 }
@@ -228,7 +228,7 @@ func (p *Plugin) listOf(args []byte) (service, string, error) {
 	case ok && src == "grocy" && own != "":
 		return p.grocy, own, need(p.grocy)
 	}
-	return service{}, "", errors.New(`list: a list's id from provisions_lists ("mealie:…" or "grocy:…")`)
+	return service{}, "", errors.New(`list: a list's id from kitchen_lists ("mealie:…" or "grocy:…")`)
 }
 
 // done: the answer of a deed: {"done": what, "source"}.

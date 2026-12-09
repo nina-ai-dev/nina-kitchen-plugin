@@ -1,4 +1,4 @@
-# Provisioning tied to Nina's ontology (nina-narratives methodology/ONTOLOGY-FIRST.md; checked by ontology/providers.py).
+# The kitchen's providers (Mealie, Grocy) tied to Nina's ontology (nina-narratives methodology/ONTOLOGY-FIRST.md; checked by ontology/providers.py).
 # The field's entities and operations: nina-narratives ontology/fields/provisioning.yaml.
 ontology: nina_ontology
 entities:
@@ -9,14 +9,14 @@ entities:
   week_plan: {class: plan}
   product: {class: supply}       # Grocy's: a thing kept in stock (food or a household supply)
 tools:                           # the field's operations
-  provisions_lists: read         # list_lists
-  provisions_items: read         # list_items
-  provisions_add: {deed: add, class: entry}            # add_item
-  provisions_remove: {deed: remove, class: entry}      # remove_item (checked off)
-  provisions_recipes: read       # find_recipes
-  provisions_recipe: read        # read_recipe
-  provisions_recipe_to_list: {deed: add, class: entry} # recipe_to_list
-  provisions_week: read          # read_week_plan
-  provisions_plan: {deed: set, class: plan}            # plan_meal
-  provisions_stock: read         # what is in stock and what runs short (Grocy reads a pantry)
+  kitchen_lists: read         # list_lists
+  kitchen_items: read         # list_items
+  kitchen_add: {deed: add, class: entry}            # add_item
+  kitchen_remove: {deed: remove, class: entry}      # remove_item (checked off)
+  kitchen_recipes: read       # find_recipes
+  kitchen_recipe: read        # read_recipe
+  kitchen_recipe_to_list: {deed: add, class: entry} # recipe_to_list
+  kitchen_week: read          # read_week_plan
+  kitchen_plan: {deed: set, class: plan}            # plan_meal
+  kitchen_stock: read         # what is in stock and what runs short (Grocy reads a pantry)
 provides: {provisioning: [entry, recipe, food, plan]}

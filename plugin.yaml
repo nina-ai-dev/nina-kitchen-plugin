@@ -1,45 +1,45 @@
-# nina-provisioning-plugin: shopping and cooking for Nina, from the person's own Mealie (shopping lists, recipes, the
+# nina-kitchen-plugin: shopping and cooking for Nina, from the person's own Mealie (shopping lists, recipes, the
 # week's meals) and Grocy (what is in stock, what runs short, its shopping lists), each at the address and with the API
 # token the person sets on this plugin's card. Built ontology first (nina-narratives methodology/ONTOLOGY-FIRST.md): its
 # answers are in the terms of her provisioning field (ontology/fields/provisioning.yaml), and its deeds (an entry on a
 # list, a meal planned) are asked of her rules first (ontology.yaml). It buys and orders nothing. A module in her
 # process, so the same on a phone as on a Pi. Its tools are her tasks': no rule domain, no card.
-name: provisioning
+name: kitchen
 kind: endpoints                 # no Metis domain of its own: its tools are her tasks'
-version: 0.1.0
+version: 0.2.0
 line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
-  wasm: nina-provisioning.wasm  # its release carries nina-provisioning.wasm
+  wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
   mcp: true                     # Nina serves MCP for it from these tools
   tools:
-    - name: provisions_lists
+    - name: kitchen_lists
       description: "The person's shopping lists, in their own Mealie and Grocy: each with its id for the other tools (mealie:… or grocy:…) and its name."
       input_schema: {type: object, properties: {}}
-    - name: provisions_items
+    - name: kitchen_items
       description: "What is on one shopping list: each item's id, its name, quantity and unit, a note, whether it is checked off, and how many recipes asked for it."
-      input_schema: {type: object, properties: {list: {type: string, description: "a list's id from provisions_lists"}}, required: [list]}
-    - name: provisions_add
+      input_schema: {type: object, properties: {list: {type: string, description: "a list's id from kitchen_lists"}}, required: [list]}
+    - name: kitchen_add
       description: "Put something on a shopping list (only what the person asked for, or agreed to). On a Grocy list, a product Grocy knows by that name is added as that product."
       input_schema: {type: object, properties: {list: {type: string, description: "a list's id"}, name: {type: string, description: "what, in the person's words"}, quantity: {type: number, description: "how many (1)"}, note: {type: string}}, required: [list, name]}
-    - name: provisions_remove
+    - name: kitchen_remove
       description: "Check an item off a shopping list (bought, or no longer wanted): it stays on the list, checked."
-      input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from provisions_items"}}, required: [list, item]}
-    - name: provisions_recipes
+      input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from kitchen_items"}}, required: [list, item]}
+    - name: kitchen_recipes
       description: "Recipes in the person's Mealie by words (a dish, an ingredient; none: all): each with its id, slug, name, a description, time and servings."
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
-    - name: provisions_recipe
+    - name: kitchen_recipe
       description: "One recipe of the person's Mealie: its ingredients, its steps, servings, time and where it came from."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its slug from provisions_recipes"}}, required: [recipe]}
-    - name: provisions_recipe_to_list
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its slug from kitchen_recipes"}}, required: [recipe]}
+    - name: kitchen_recipe_to_list
       description: "Put a recipe's ingredients on a Mealie shopping list (only when the person asked for it)."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its id from provisions_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}
-    - name: provisions_week
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its id from kitchen_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}
+    - name: kitchen_week
       description: "The meals planned in the person's Mealie: for each day from a date (today) over some days (7), the meal (breakfast, lunch, dinner…), its recipe or title."
       input_schema: {type: object, properties: {from: {type: string, description: "a day as 2026-12-10"}, days: {type: integer}}}
-    - name: provisions_plan
+    - name: kitchen_plan
       description: "Plan a meal in the person's Mealie: a recipe, or a meal in words, on a day (it adds to that day's plan; only what the person asked for)."
-      input_schema: {type: object, properties: {date: {type: string, description: "the day, 2026-12-10"}, meal: {type: string, enum: [breakfast, lunch, dinner, side, snack, drink, dessert]}, recipe: {type: string, description: "a recipe's id from provisions_recipes"}, title: {type: string, description: "instead: the meal in words"}}, required: [date]}
-    - name: provisions_stock
+      input_schema: {type: object, properties: {date: {type: string, description: "the day, 2026-12-10"}, meal: {type: string, enum: [breakfast, lunch, dinner, side, snack, drink, dessert]}, recipe: {type: string, description: "a recipe's id from kitchen_recipes"}, title: {type: string, description: "instead: the meal in words"}}, required: [date]}
+    - name: kitchen_stock
       description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
 config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)

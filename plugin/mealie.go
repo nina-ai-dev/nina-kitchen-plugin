@@ -12,11 +12,11 @@ import (
 
 const mealieSource = "Mealie (the person's own)"
 
-// lists: provisions_lists → {"lists": [{id, name, source}]}: Mealie's shopping lists and Grocy's, each service the
+// lists: kitchen_lists → {"lists": [{id, name, source}]}: Mealie's shopping lists and Grocy's, each service the
 // person set up.
 func (p *Plugin) lists() error {
 	if !p.mealie.on() && !p.grocy.on() {
-		return errors.New("neither Mealie nor Grocy is set up: their addresses and API tokens go on the provisioning plugin's card in Nina's Settings")
+		return errors.New("neither Mealie nor Grocy is set up: their addresses and API tokens go on the kitchen plugin's card in Nina's Settings")
 	}
 	o := append(p.out[:0], `{"lists":[`...)
 	if p.mealie.on() {
@@ -57,7 +57,7 @@ func (p *Plugin) listLine(o []byte, id, name, src string) []byte {
 	return append(o, '}')
 }
 
-// items: provisions_items {"list"} → {"list", "items": [{id, name, quantity, note, checked, recipes}], "source"}.
+// items: kitchen_items {"list"} → {"list", "items": [{id, name, quantity, note, checked, recipes}], "source"}.
 func (p *Plugin) items(args []byte) error {
 	s, id, err := p.listOf(args)
 	if err != nil {
@@ -106,7 +106,7 @@ func (p *Plugin) items(args []byte) error {
 	return nil
 }
 
-// add: provisions_add {"list", "name", "quantity", "note"}: an entry on a list (the deed add entry).
+// add: kitchen_add {"list", "name", "quantity", "note"}: an entry on a list (the deed add entry).
 func (p *Plugin) add(args []byte) error {
 	s, id, err := p.listOf(args)
 	if err != nil {
@@ -144,7 +144,7 @@ func (p *Plugin) add(args []byte) error {
 	return nil
 }
 
-// remove: provisions_remove {"list", "item"}: an entry checked off (the deed remove entry): Mealie's kept as it is,
+// remove: kitchen_remove {"list", "item"}: an entry checked off (the deed remove entry): Mealie's kept as it is,
 // only checked; Grocy's marked done.
 func (p *Plugin) remove(args []byte) error {
 	s, _, err := p.listOf(args)
@@ -153,7 +153,7 @@ func (p *Plugin) remove(args []byte) error {
 	}
 	item := p.str(args, "item")
 	if !isID(item) {
-		return errors.New("item: an item's id from provisions_items")
+		return errors.New("item: an item's id from kitchen_items")
 	}
 	if s.name == "Grocy" {
 		return p.grocyDone(item)
@@ -204,7 +204,7 @@ func checkedOff(doc []byte) []byte {
 	return nil
 }
 
-// recipes: provisions_recipes {"words", "top"} → {"recipes": [{id, slug, name, description, minutes, servings}]}.
+// recipes: kitchen_recipes {"words", "top"} → {"recipes": [{id, slug, name, description, minutes, servings}]}.
 func (p *Plugin) recipes(args []byte) error {
 	w := p.str(args, "words")
 	u := "/api/recipes?page=1&perPage=" + strconv.Itoa(p.top(args, 5, 20)) + "&orderBy=name&orderDirection=asc"
@@ -237,11 +237,11 @@ func (p *Plugin) recipes(args []byte) error {
 	return nil
 }
 
-// recipe: provisions_recipe {"recipe": its slug} → {name, servings, time, ingredients, steps, link, "source"}.
+// recipe: kitchen_recipe {"recipe": its slug} → {name, servings, time, ingredients, steps, link, "source"}.
 func (p *Plugin) recipe(args []byte) error {
 	slug := p.str(args, "recipe")
 	if !isID(slug) {
-		return errors.New("recipe: a recipe's slug from provisions_recipes")
+		return errors.New("recipe: a recipe's slug from kitchen_recipes")
 	}
 	doc, err := p.ask(p.mealie, "GET", "/api/recipes/"+slug, nil, p.buf)
 	if err != nil {
@@ -280,7 +280,7 @@ func (p *Plugin) recipe(args []byte) error {
 	return nil
 }
 
-// recipeToList: provisions_recipe_to_list {"recipe": its id, "list"}: a recipe's ingredients on a Mealie list (the
+// recipeToList: kitchen_recipe_to_list {"recipe": its id, "list"}: a recipe's ingredients on a Mealie list (the
 // deed add entry: one deed, its entries).
 func (p *Plugin) recipeToList(args []byte) error {
 	s, id, err := p.listOf(args)
@@ -292,7 +292,7 @@ func (p *Plugin) recipeToList(args []byte) error {
 	}
 	r := p.str(args, "recipe")
 	if !isID(r) {
-		return errors.New("recipe: a recipe's id from provisions_recipes")
+		return errors.New("recipe: a recipe's id from kitchen_recipes")
 	}
 	b := appendStr([]byte(`[{"recipeId":`), r)
 	b = append(b, `,"recipeIncrementQuantity":1}]`...)
@@ -303,7 +303,7 @@ func (p *Plugin) recipeToList(args []byte) error {
 	return nil
 }
 
-// week: provisions_week {"from": a day, "days"} → {"meals": [{date, meal, title, recipe}]}.
+// week: kitchen_week {"from": a day, "days"} → {"meals": [{date, meal, title, recipe}]}.
 func (p *Plugin) week(args []byte) error {
 	from := p.H.Now()
 	if v := p.str(args, "from"); v != "" {
@@ -346,7 +346,7 @@ func (p *Plugin) week(args []byte) error {
 
 var meals = []string{"breakfast", "lunch", "dinner", "side", "snack", "drink", "dessert"}
 
-// plan: provisions_plan {"date", "meal", "recipe": its id | "title"}: a meal on the week's plan (the deed set plan).
+// plan: kitchen_plan {"date", "meal", "recipe": its id | "title"}: a meal on the week's plan (the deed set plan).
 func (p *Plugin) plan(args []byte) error {
 	d := p.str(args, "date")
 	if _, err := time.Parse("2006-01-02", d); err != nil {
@@ -365,7 +365,7 @@ func (p *Plugin) plan(args []byte) error {
 	}
 	r, title := p.str(args, "recipe"), p.str(args, "title")
 	if r == "" && title == "" || r != "" && !isID(r) {
-		return errors.New("recipe: a recipe's id from provisions_recipes, or title: the meal in words")
+		return errors.New("recipe: a recipe's id from kitchen_recipes, or title: the meal in words")
 	}
 	b := appendStr([]byte(`{"date":`), d)
 	b = appendStr(append(b, `,"entryType":`...), meal)

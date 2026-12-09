@@ -122,7 +122,7 @@ func (p *Plugin) grocyDone(item string) error {
 	return nil
 }
 
-// stock: provisions_stock {"words"} → {"stock": [{product, amount, best_before}], "short": [{product, missing}],
+// stock: kitchen_stock {"words"} → {"stock": [{product, amount, best_before}], "short": [{product, missing}],
 // "due": [{product, best_before}], "source"}: what is in, what runs short of its minimum, what is due soon.
 func (p *Plugin) stock(args []byte) error {
 	words := strings.ToLower(p.str(args, "words"))

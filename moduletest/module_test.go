@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/nina-ai-dev/nina-kitchen-plugin/plugin"
 	"github.com/nina-ai-dev/nina-live/wasmplug"
-	"github.com/nina-ai-dev/nina-provisioning-plugin/plugin"
 )
 
 var wasm []byte
@@ -32,8 +32,8 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	out := filepath.Join(dir, "nina-provisioning.wasm")
-	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-provisioning")
+	out := filepath.Join(dir, "nina-kitchen.wasm")
+	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-kitchen")
 	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
@@ -120,7 +120,7 @@ func load(t *testing.T, out http.RoundTripper, cfg string) (*wasmplug.Plugin, *b
 		os.WriteFile(filepath.Join(data, "config"), []byte(cfg), 0o600)
 	}
 	var log bytes.Buffer
-	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "provisioning", Data: data, Out: out, Log: &log, Tick: -1})
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: data, Out: out, Log: &log, Tick: -1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func call(t *testing.T, p *wasmplug.Plugin, tool, args string) map[string]any {
 	if err := json.Unmarshal(b, &a); err != nil {
 		t.Fatalf("%s: not JSON: %v: %s", tool, err, b)
 	}
-	if s, _ := a["source"].(string); tool != "provisions_lists" && !strings.Contains(s, "the person's own") {
+	if s, _ := a["source"].(string); tool != "kitchen_lists" && !strings.Contains(s, "the person's own") {
 		t.Errorf("%s: its source not named: %q", tool, s)
 	}
 	return a
@@ -152,7 +152,7 @@ func js(v any) string { b, _ := json.Marshal(v); return string(b) }
 func TestMealiesListsAndItems(t *testing.T) {
 	s := invented()
 	p, log := load(t, s, config)
-	a := call(t, p, "provisions_lists", `{}`)
+	a := call(t, p, "kitchen_lists", `{}`)
 	if got := js(a["lists"]); got != `[{"id":"mealie:a1b2c3d4-0000-4000-8000-000000000001","name":"Groceries","source":"Mealie"},{"id":"mealie:a1b2c3d4-0000-4000-8000-000000000002","name":"Hardware","source":"Mealie"},{"id":"grocy:1","name":"Shopping list","source":"Grocy"}]` {
 		t.Fatalf("lists: %s", got)
 	}
@@ -165,24 +165,24 @@ func TestMealiesListsAndItems(t *testing.T) {
 			t.Errorf("%s with %q", r, s.auth[i])
 		}
 	}
-	a = call(t, p, "provisions_items", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001"}`)
+	a = call(t, p, "kitchen_items", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001"}`)
 	if got := js(a["items"]); got != `[{"from_recipes":1,"id":"i0000000-0000-4000-8000-000000000001","name":"2 lemons","quantity":2},{"checked":true,"id":"i0000000-0000-4000-8000-000000000002","name":"oat milk","quantity":1}]` {
 		t.Fatalf("items: %s", got)
 	}
-	call(t, p, "provisions_remove", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001", "item": "i0000000-0000-4000-8000-000000000001"}`)
+	call(t, p, "kitchen_remove", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001", "item": "i0000000-0000-4000-8000-000000000001"}`)
 	put := s.bodies[len(s.bodies)-1]
 	if !strings.HasPrefix(s.reqs[len(s.reqs)-1], "PUT http://mealie.test/api/households/shopping/items/i0000000") ||
 		!strings.Contains(put, `"display":"2 lemons","shoppingListId":"a1b2c3d4-0000-4000-8000-000000000001","checked":true`) ||
 		!strings.Contains(put, `"extras":{"checked":false}`) || !strings.Contains(put, `"recipeReferences":[{"recipeId":"r1"`) {
 		t.Fatalf("checked off: %s", put)
 	}
-	call(t, p, "provisions_add", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001", "name": "basil", "quantity": 2, "note": "fresh"}`)
+	call(t, p, "kitchen_add", `{"list": "mealie:a1b2c3d4-0000-4000-8000-000000000001", "name": "basil", "quantity": 2, "note": "fresh"}`)
 	if b := s.bodies[len(s.bodies)-1]; b != `{"shoppingListId":"a1b2c3d4-0000-4000-8000-000000000001","note":"basil (fresh)","quantity":2,"checked":false}` {
 		t.Fatalf("added: %s", b)
 	}
 	n := len(s.reqs)
-	for _, bad := range [][2]string{{"provisions_items", `{"list": "a1b2"}`}, {"provisions_items", `{"list": "mealie:../users"}`},
-		{"provisions_remove", `{"list": "mealie:x", "item": "../../admin"}`}, {"provisions_add", `{"list": "grocy:1"}`}} {
+	for _, bad := range [][2]string{{"kitchen_items", `{"list": "a1b2"}`}, {"kitchen_items", `{"list": "mealie:../users"}`},
+		{"kitchen_remove", `{"list": "mealie:x", "item": "../../admin"}`}, {"kitchen_add", `{"list": "grocy:1"}`}} {
 		if _, err := p.Tool(context.Background(), []byte(bad[0]), []byte(bad[1])); err == nil {
 			t.Errorf("CONTROL: %s %s taken", bad[0], bad[1])
 		}
@@ -200,32 +200,32 @@ func TestMealiesListsAndItems(t *testing.T) {
 func TestRecipesAndTheWeek(t *testing.T) {
 	s := invented()
 	p, _ := load(t, s, config)
-	a := call(t, p, "provisions_recipes", `{"words": "lemon risotto", "top": 3}`)
+	a := call(t, p, "kitchen_recipes", `{"words": "lemon risotto", "top": 3}`)
 	if got := js(a["recipes"]); got != `[{"description":"A quick risotto with lemon and parmesan.","id":"r0000000-0000-4000-8000-000000000001","name":"Lemon risotto","servings":"4 servings","slug":"lemon-risotto","time":"35 minutes"}]` ||
 		!strings.Contains(s.reqs[0], "perPage=3") || !strings.Contains(s.reqs[0], "search=lemon%20risotto") {
 		t.Fatalf("recipes: %s %v", got, s.reqs)
 	}
-	a = call(t, p, "provisions_recipe", `{"recipe": "lemon-risotto"}`)
+	a = call(t, p, "kitchen_recipe", `{"recipe": "lemon-risotto"}`)
 	if js(a["ingredients"]) != `["300 g arborio rice","2 lemons","parmesan, to taste"]` || js(a["steps"]) != `["Toast the rice.","Add stock a ladle at a time."]` || a["link"] != "https://example.org/lemon-risotto" {
 		t.Fatalf("recipe: %s", js(a))
 	}
-	call(t, p, "provisions_recipe_to_list", `{"recipe": "r0000000-0000-4000-8000-000000000001", "list": "mealie:a1b2c3d4-0000-4000-8000-000000000001"}`)
+	call(t, p, "kitchen_recipe_to_list", `{"recipe": "r0000000-0000-4000-8000-000000000001", "list": "mealie:a1b2c3d4-0000-4000-8000-000000000001"}`)
 	if r, b := s.reqs[len(s.reqs)-1], s.bodies[len(s.bodies)-1]; r != "POST http://mealie.test/api/households/shopping/lists/a1b2c3d4-0000-4000-8000-000000000001/recipe" ||
 		b != `[{"recipeId":"r0000000-0000-4000-8000-000000000001","recipeIncrementQuantity":1}]` {
 		t.Fatalf("to the list: %s %s", r, b)
 	}
-	a = call(t, p, "provisions_week", `{"from": "2026-12-10", "days": 3}`)
+	a = call(t, p, "kitchen_week", `{"from": "2026-12-10", "days": 3}`)
 	if js(a["meals"]) != `[{"date":"2026-12-10","meal":"dinner","recipe":"Lemon risotto","slug":"lemon-risotto"},{"date":"2026-12-11","meal":"lunch","title":"Leftovers"}]` ||
 		!strings.Contains(s.reqs[len(s.reqs)-1], "start_date=2026-12-10&end_date=2026-12-12") {
 		t.Fatalf("week: %s %s", js(a), s.reqs[len(s.reqs)-1])
 	}
-	call(t, p, "provisions_plan", `{"date": "2026-12-12", "meal": "Dinner", "recipe": "r0000000-0000-4000-8000-000000000001"}`)
+	call(t, p, "kitchen_plan", `{"date": "2026-12-12", "meal": "Dinner", "recipe": "r0000000-0000-4000-8000-000000000001"}`)
 	if b := s.bodies[len(s.bodies)-1]; b != `{"date":"2026-12-12","entryType":"dinner","recipeId":"r0000000-0000-4000-8000-000000000001","title":""}` {
 		t.Fatalf("planned: %s", b)
 	}
 	n := len(s.reqs)
 	for _, bad := range []string{`{"date": "2026-12-12", "meal": "brunch", "title": "x"}`, `{"date": "tomorrow", "title": "x"}`, `{"date": "2026-12-12"}`} {
-		if _, err := p.Tool(context.Background(), []byte("provisions_plan"), []byte(bad)); err == nil {
+		if _, err := p.Tool(context.Background(), []byte("kitchen_plan"), []byte(bad)); err == nil {
 			t.Errorf("CONTROL: planned %s", bad)
 		}
 	}
@@ -239,31 +239,31 @@ func TestRecipesAndTheWeek(t *testing.T) {
 func TestGrocysStockAndList(t *testing.T) {
 	s := invented()
 	p, _ := load(t, s, config)
-	a := call(t, p, "provisions_items", `{"list": "grocy:1"}`)
+	a := call(t, p, "kitchen_items", `{"list": "grocy:1"}`)
 	if got := js(a["items"]); got != `[{"id":"31","name":"Milk","quantity":2},{"checked":true,"id":"32","name":"birthday candles","quantity":1}]` {
 		t.Fatalf("items: %s", got)
 	}
 	if !strings.Contains(strings.Join(s.reqs, "\n"), "shopping_list?query%5B%5D=shopping_list_id%3D1") {
 		t.Errorf("asked: %v", s.reqs)
 	}
-	call(t, p, "provisions_add", `{"list": "grocy:1", "name": "coffee beans"}`)
+	call(t, p, "kitchen_add", `{"list": "grocy:1", "name": "coffee beans"}`)
 	if r, b := s.reqs[len(s.reqs)-1], s.bodies[len(s.bodies)-1]; r != "POST http://grocy.test/api/stock/shoppinglist/add-product" || b != `{"product_id":8,"list_id":1,"product_amount":1,"note":""}` {
 		t.Fatalf("a product: %s %s", r, b)
 	}
-	call(t, p, "provisions_add", `{"list": "grocy:1", "name": "matches", "quantity": 3}`)
+	call(t, p, "kitchen_add", `{"list": "grocy:1", "name": "matches", "quantity": 3}`)
 	if r, b := s.reqs[len(s.reqs)-1], s.bodies[len(s.bodies)-1]; r != "POST http://grocy.test/api/objects/shopping_list" || b != `{"shopping_list_id":1,"note":"matches","amount":3}` {
 		t.Fatalf("a line in words: %s %s", r, b)
 	}
-	call(t, p, "provisions_remove", `{"list": "grocy:1", "item": "31"}`)
+	call(t, p, "kitchen_remove", `{"list": "grocy:1", "item": "31"}`)
 	if r, b := s.reqs[len(s.reqs)-1], s.bodies[len(s.bodies)-1]; r != "PUT http://grocy.test/api/objects/shopping_list/31" || b != `{"done":1}` {
 		t.Fatalf("checked off: %s %s", r, b)
 	}
-	a = call(t, p, "provisions_stock", `{}`)
+	a = call(t, p, "kitchen_stock", `{}`)
 	if js(a["stock"]) != `[{"amount":1,"best_before":"2026-12-12","product":"Milk"},{"amount":3,"product":"Coffee beans"}]` ||
 		js(a["short"]) != `[{"missing":1,"product":"Milk"}]` || js(a["due"]) != `[{"best_before":"2026-12-12","product":"Milk"}]` {
 		t.Fatalf("stock: %s", js(a))
 	}
-	a = call(t, p, "provisions_stock", `{"words": "coffee"}`)
+	a = call(t, p, "kitchen_stock", `{"words": "coffee"}`)
 	if js(a["stock"]) != `[{"amount":3,"product":"Coffee beans"}]` || js(a["short"]) != `[]` {
 		t.Fatalf("narrowed: %s", js(a))
 	}
@@ -274,7 +274,7 @@ func TestGrocysStockAndList(t *testing.T) {
 func TestWhatIsNotSetUpIsSaid(t *testing.T) {
 	s := invented()
 	p, _ := load(t, s, "")
-	for _, tool := range []string{"provisions_lists", "provisions_recipes", "provisions_stock"} {
+	for _, tool := range []string{"kitchen_lists", "kitchen_recipes", "kitchen_stock"} {
 		_, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`))
 		if err == nil || !strings.Contains(err.Error(), "card in Nina's Settings") {
 			t.Errorf("%s: %v", tool, err)
@@ -285,16 +285,16 @@ func TestWhatIsNotSetUpIsSaid(t *testing.T) {
 	}
 	s.code = 401
 	p, log := load(t, s, config)
-	_, err := p.Tool(context.Background(), []byte("provisions_stock"), []byte(`{}`))
+	_, err := p.Tool(context.Background(), []byte("kitchen_stock"), []byte(`{}`))
 	if err == nil || !strings.Contains(err.Error(), "Grocy refused its API token (401)") || strings.Contains(err.Error(), grocyKey) || strings.Contains(log.String(), grocyKey) {
 		t.Fatalf("refused: %v %s", err, log)
 	}
 	s.code = 0
 	p, _ = load(t, s, `{"grocy_url": "http://grocy.test", "grocy_key": "`+grocyKey+`"}`)
-	if _, err := p.Tool(context.Background(), []byte("provisions_recipes"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "Mealie is not set up") {
+	if _, err := p.Tool(context.Background(), []byte("kitchen_recipes"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "Mealie is not set up") {
 		t.Fatalf("Mealie not set up: %v", err)
 	}
-	a := call(t, p, "provisions_lists", `{}`)
+	a := call(t, p, "kitchen_lists", `{}`)
 	if js(a["lists"]) != `[{"id":"grocy:1","name":"Shopping list","source":"Grocy"}]` {
 		t.Fatalf("Grocy's only: %s", js(a))
 	}

@@ -1,5 +1,5 @@
 # A tag v*: the plugin's WASM module, attached to the tag's release. Nina's plugin store takes it (nina-live market:
-# plugin.yaml's module.wasm, nina-provisioning.wasm, the same file for every machine) and loads it into her process.
+# plugin.yaml's module.wasm, nina-kitchen.wasm, the same file for every machine) and loads it into her process.
 name: release
 on:
   push:
@@ -25,10 +25,10 @@ jobs:
       - name: build
         run: |
           mkdir dist
-          tinygo build -target=wasip1 -buildmode=c-shared -no-debug -opt=z -o dist/nina-provisioning.wasm ./cmd/nina-provisioning
+          tinygo build -target=wasip1 -buildmode=c-shared -no-debug -opt=z -o dist/nina-kitchen.wasm ./cmd/nina-kitchen
           v=$(sed -n 's/^version: *//p' plugin.yaml)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "plugin.yaml's version $v is not the tag $GITHUB_REF_NAME"; exit 1; }
       - name: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "nina-provisioning.wasm, the plugin as a WASM module loaded into Nina's process" || gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "nina-kitchen.wasm, the plugin as a WASM module loaded into Nina's process" || gh release upload "$GITHUB_REF_NAME" dist/* --clobber
