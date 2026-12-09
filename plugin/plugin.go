@@ -1,0 +1,251 @@
+// Package plugin is Nina's provisioning plugin: the person's own Mealie (shopping lists, recipes, the week's meals)
+// and Grocy (what is in stock, what runs short, its shopping list), each at the address and with the API token the
+// person set on the plugin's card. It answers in the terms of her ontology's provisioning field (nina-narratives
+// ontology/fields/provisioning.yaml): list, item, recipe, ingredient, week plan, supply. Its deeds are a list's
+// entries and the week's plan (her rules are asked first: its ontology.yaml); it buys and orders nothing.
+package plugin
+
+import (
+	"errors"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Version is plugin.yaml's (a test checks it against it).
+const Version = "0.1.0"
+
+// Host is Nina's facilities as the plugin uses them.
+type Host interface {
+	HTTP(req, o []byte) (status, n int, err error)
+	JSON(doc []byte, path string, o []byte) (int, error)
+	ConfigGet(o []byte) (int, error)
+	Log(line string)
+	Now() time.Time
+}
+
+// service: one of the person's own (its address and its token, from the plugin's card).
+type service struct {
+	name, base, header, token string
+}
+
+func (s service) on() bool { return s.base != "" && s.token != "" }
+
+type Plugin struct {
+	H Host
+
+	mealie, grocy service
+	buf           []byte // a service's answer
+	aux           []byte // a second answer (Grocy's products, to name its lines)
+	sub           []byte // one member of it
+	val           []byte // one value
+	out           []byte
+}
+
+const (
+	maxAnswer = 768 << 10
+	maxMember = 128 << 10
+)
+
+// Start reads its settings: mealie_url, mealie_token, grocy_url, grocy_key (either service may be left out).
+func (p *Plugin) Start() error {
+	p.buf, p.aux, p.sub, p.val = make([]byte, maxAnswer), make([]byte, maxAnswer), make([]byte, maxMember), make([]byte, 8<<10)
+	p.mealie = service{name: "Mealie", header: "Authorization: Bearer "}
+	p.grocy = service{name: "Grocy", header: "GROCY-API-KEY: "}
+	n, err := p.H.ConfigGet(p.buf)
+	if err != nil || n == 0 {
+		return nil // nothing set yet: each tool says what is missing
+	}
+	doc := append([]byte(nil), p.buf[:n]...)
+	for _, s := range []struct {
+		svc        *service
+		url, token string
+	}{{&p.mealie, "mealie_url", "mealie_token"}, {&p.grocy, "grocy_url", "grocy_key"}} {
+		u, _ := p.get(doc, s.url)
+		u = strings.TrimRight(strings.TrimSpace(u), "/")
+		if u != "" && !strings.HasPrefix(u, "https://") && !strings.HasPrefix(u, "http://") {
+			return errors.New(s.url + " is not an http(s) address")
+		}
+		t, _ := p.get(doc, s.token)
+		s.svc.base, s.svc.token = u, strings.TrimSpace(t)
+	}
+	return nil
+}
+
+// Tick: nothing on a schedule.
+func (p *Plugin) Tick(time.Time) {}
+
+// UI: no card of its own (its settings are her Settings' card from plugin.yaml's config).
+func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
+	return 404, []byte("no route " + path)
+}
+
+// Tool: its tools.
+func (p *Plugin) Tool(name string, args []byte) (string, error) {
+	var err error
+	switch name {
+	case "provisions_lists":
+		err = p.lists()
+	case "provisions_items":
+		err = p.items(args)
+	case "provisions_add":
+		err = p.add(args)
+	case "provisions_remove":
+		err = p.remove(args)
+	case "provisions_recipes":
+		err = p.recipes(args)
+	case "provisions_recipe":
+		err = p.recipe(args)
+	case "provisions_recipe_to_list":
+		err = p.recipeToList(args)
+	case "provisions_week":
+		err = p.week(args)
+	case "provisions_plan":
+		err = p.plan(args)
+	case "provisions_stock":
+		err = p.stock(args)
+	default:
+		return "", errors.New("no tool " + name)
+	}
+	if err != nil {
+		p.H.Log("provisioning: " + name + ": " + err.Error()) // never a token: the reasons carry none
+		return "", err
+	}
+	return string(p.out), nil
+}
+
+// need: the service, or why it cannot be asked.
+func need(s service) error {
+	if !s.on() {
+		return errors.New(s.name + " is not set up: its address and API token go on the provisioning plugin's card in Nina's Settings")
+	}
+	return nil
+}
+
+// ask: a request of a service (METHOD, its path, a JSON body or none); its answer in into (p.buf or p.aux).
+func (p *Plugin) ask(s service, method, path string, body []byte, into []byte) ([]byte, error) {
+	if err := need(s); err != nil {
+		return nil, err
+	}
+	req := append([]byte(nil), method+" "+s.base+path+"\n"+s.header+s.token+"\nAccept: application/json\n"...)
+	if body != nil {
+		req = append(req, "Content-Type: application/json\n"...)
+	}
+	req = append(append(req, '\n'), body...)
+	st, n, err := p.H.HTTP(req, into)
+	for i := range req { // its token gone from the request as soon as it is sent
+		req[i] = 0
+	}
+	if err != nil {
+		return nil, errors.New(s.name + " did not answer: " + strings.ReplaceAll(err.Error(), s.token, "…"))
+	}
+	if st == 401 || st == 403 {
+		return nil, errors.New(s.name + " refused its API token (" + strconv.Itoa(st) + "): set a valid one on the plugin's card")
+	}
+	if st < 200 || st > 299 {
+		return nil, errors.New(s.name + " answered " + strconv.Itoa(st) + ": " + firstLine(string(into[:min(n, 200)])))
+	}
+	return into[:n], nil
+}
+
+// get: a value of a document (a string unquoted, anything else as its JSON); missing or null: not ok.
+func (p *Plugin) get(doc []byte, path string) (string, bool) {
+	n, err := p.H.JSON(doc, path, p.val)
+	if err != nil || string(p.val[:n]) == "null" {
+		return "", false
+	}
+	return string(p.val[:n]), true
+}
+
+// str: a string argument, trimmed.
+func (p *Plugin) str(args []byte, key string) string {
+	v, _ := p.get(args, key)
+	return strings.TrimSpace(v)
+}
+
+// count: the members of an array (missing: 0).
+func (p *Plugin) count(doc []byte, path string) int {
+	v, ok := p.get(doc, path+"#")
+	if !ok {
+		return 0
+	}
+	n, _ := strconv.Atoi(v)
+	return n
+}
+
+// member: one member of a document, in p.sub (valid until the next member).
+func (p *Plugin) member(doc []byte, path string) ([]byte, bool) {
+	n, err := p.H.JSON(doc, path, p.sub)
+	if err != nil {
+		return nil, false
+	}
+	return p.sub[:n], true
+}
+
+// field: ,"key":"value" when the document has it.
+func (p *Plugin) field(o, doc []byte, path, key string) []byte {
+	if v, ok := p.get(doc, path); ok && v != "" {
+		o = appendStr(append(append(append(o, ',', '"'), key...), '"', ':'), v)
+	}
+	return o
+}
+
+// raw: ,"key":value (a number, true or false) when the document has it.
+func (p *Plugin) raw(o, doc []byte, path, key string) []byte {
+	if v, ok := p.get(doc, path); ok && v != "" {
+		o = append(append(append(append(o, ',', '"'), key...), '"', ':'), v...)
+	}
+	return o
+}
+
+// num: ,"key":a number when the document has one there (a number, or a number written as a string: Grocy's).
+func (p *Plugin) num(o, doc []byte, path, key string) []byte {
+	if v, ok := p.get(doc, path); ok {
+		if f, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil {
+			o = strconv.AppendFloat(append(append(append(o, ',', '"'), key...), '"', ':'), f, 'f', -1, 64)
+		}
+	}
+	return o
+}
+
+// top: the "top" argument, between 1 and most.
+func (p *Plugin) top(args []byte, def, most int) int {
+	if v, ok := p.get(args, "top"); ok {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			return min(n, most)
+		}
+	}
+	return def
+}
+
+// listOf: a list's id, "mealie:<id>" or "grocy:<id>", as its service and its own id.
+func (p *Plugin) listOf(args []byte) (service, string, error) {
+	id := p.str(args, "list")
+	src, own, ok := strings.Cut(id, ":")
+	switch {
+	case ok && src == "mealie" && own != "":
+		return p.mealie, own, need(p.mealie)
+	case ok && src == "grocy" && own != "":
+		return p.grocy, own, need(p.grocy)
+	}
+	return service{}, "", errors.New(`list: a list's id from provisions_lists ("mealie:…" or "grocy:…")`)
+}
+
+// done: the answer of a deed: {"done": what, "source"}.
+func (p *Plugin) done(s service, what string) {
+	o := appendStr(append(p.out[:0], `{"done":`...), what)
+	o = appendStr(append(o, `,"source":`...), s.name+" (the person's own)")
+	p.out = append(o, '}')
+}
+
+func isID(s string) bool {
+	if s == "" || len(s) > 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+			return false
+		}
+	}
+	return true
+}

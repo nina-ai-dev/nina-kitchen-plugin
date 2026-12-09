@@ -1,0 +1,1 @@
+{"due_products":[{"product_id":"7","best_before_date":"2026-12-12","product":{"id":"7","name":"Milk"}}],"overdue_products":[],"expired_products":[],"missing_products":[{"id":"7","name":"Milk","amount_missing":"1","is_partly_in_stock":"1"}]}
