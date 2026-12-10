@@ -1,0 +1,7 @@
+# kitchen as a package of its own: one image, built apart from Nina's (metisc --link kitchen, from plugins/)
+display: the kitchen
+line: "kitchen: something cooked in steps"
+voice: line
+program: kitchen.llp
+clock: {beats: 1}
+world: {in: [], out: [cmd, step_is, laid_out, lacking_some, supplies]}

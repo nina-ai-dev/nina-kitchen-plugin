@@ -3,14 +3,18 @@
 # token the person sets on this plugin's card. Built ontology first (nina-narratives methodology/ONTOLOGY-FIRST.md): its
 # answers are in the terms of her provisioning field (ontology/fields/provisioning.yaml), and its deeds (an entry on a
 # list, a meal planned) are asked of her rules first (ontology.yaml). It buys and orders nothing. A module in her
-# process, so the same on a phone as on a Pi. Its tools are her tasks': no rule domain, no card.
+# process, so the same on a phone as on a Pi. Its tools are her tasks'. And it brings the kitchen's own rules
+# (domains/kitchen, certified in nina-narratives and pinned: domains/PIN): Nina runs them beside hers, her card
+# home_kitchen (COOK, NEXT, PAUSE, RESUME, STOP) asks her rules first, and this module is their host: what they read
+# (kitchen_readings: the recipe's supplies in stock, the step now) and what they decided (kitchen_told).
 name: kitchen
-kind: endpoints                 # no Metis domain of its own: its tools are her tasks'
-version: 0.2.0
+kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
+version: 0.3.0
 line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
   mcp: true                     # Nina serves MCP for it from these tools
+  package: {name: kitchen, dir: domains/kitchen, image: domains/kitchen/image}   # its rules (nina-live core/packages.go)
   tools:
     - name: kitchen_lists
       description: "The person's shopping lists, in their own Mealie and Grocy: each with its id for the other tools (mealie:… or grocy:…) and its name."
@@ -42,6 +46,12 @@ module:                         # a WASM module in Nina's own process, on her co
     - name: kitchen_stock
       description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
+    - name: kitchen_readings      # her host's (ontology.yaml: host): never a task's
+      description: "The kitchen's rules' readings before an act: COOK, whether the recipe's supplies are in stock; NEXT, the kind of the step now. Nina's own call."
+      input_schema: {type: object, properties: {verb: {type: string}, frame: {type: object}}, required: [verb]}
+    - name: kitchen_told          # her host's: never a task's
+      description: "What the kitchen's rules did with an act (done, refused, advanced, its reports): the cooking's step follows it. Nina's own call."
+      input_schema: {type: object, properties: {verb: {type: string}, cmd: {type: string}, done: {type: boolean}, refused: {type: boolean}, advanced: {type: boolean}, reports: {type: array, items: {type: string}}}, required: [verb, cmd]}
 config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)
   - {key: mealie_url, label: "Mealie's address", kind: url, help: "where your Mealie answers, e.g. http://mealie.example:9000; empty: no Mealie"}
   - {key: mealie_token, label: "Mealie's API token", kind: secret, help: "Mealie: your profile, API Tokens, Generate"}

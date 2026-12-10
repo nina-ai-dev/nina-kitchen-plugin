@@ -1,0 +1,15 @@
+% the wait is over: on to the next step
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+retract done(start)
+retract advanced
+assert step_is(wait)
+assert cmd(next)
+run 20
+retract done(next)
+retract wait_begun
+assert cmd(resume)
+run 20
+state

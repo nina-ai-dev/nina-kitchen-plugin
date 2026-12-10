@@ -1,0 +1,15 @@
+# The kitchen's intents, for the voice. What each is to Nina is in bridge.yaml.
+verbs:
+  - {verb: COOK, meaning: "start cooking a recipe (recipe)"}
+  - {verb: NEXT, meaning: "the next step"}
+  - {verb: PAUSE, meaning: "set the cooking aside for a moment"}
+  - {verb: RESUME, meaning: "go on with the cooking"}
+  - {verb: STOP, meaning: "stop the cooking"}
+slots:
+  recipe: string
+map:
+  - {verb: COOK, atom: "cmd(start)", act: start}
+  - {verb: NEXT, atom: "cmd(next)", act: next}
+  - {verb: PAUSE, atom: "cmd(pause)", act: pause}
+  - {verb: RESUME, atom: "cmd(resume)", act: resume}
+  - {verb: STOP, atom: "cmd(stop)", act: stop}

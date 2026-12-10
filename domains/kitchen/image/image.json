@@ -1,0 +1,38 @@
+{
+  "format": "metis-image/1",
+  "name": "kitchen",
+  "composition_key": null,
+  "toolchain": {
+    "metisc": "metisc",
+    "spec": [15, 16, 17]
+  },
+  "one_member": true,
+  "planner": null,
+  "director": null,
+  "members": [
+    {
+      "name": "kitchen",
+      "role": "package",
+      "bundle": "members/kitchen",
+      "bundle_key": "b32d2c3b03ce",
+      "wire_key": "093fe10e97912d5c98b64695d4f49999856d0ffc739fd01549edddfd7deb372f",
+      "source_key": "626987c080db5fc5ed36e172862a3de086567fee95f91cdab9df59b48178afa9",
+      "program": "kitchen.llp",
+      "extensions": [],
+      "host": null,
+      "clock": {
+        "beats": "1"
+      },
+      "display": "the kitchen",
+      "line": "kitchen: something cooked in steps",
+      "voice": "line"
+    }
+  ],
+  "ports": [],
+  "world": {
+    "out": [],
+    "in": []
+  },
+  "response": null,
+  "priority": []
+}

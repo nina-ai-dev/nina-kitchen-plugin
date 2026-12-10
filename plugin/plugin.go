@@ -13,7 +13,7 @@ import (
 )
 
 // Version is plugin.yaml's (a test checks it against it).
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 // Host is Nina's facilities as the plugin uses them.
 type Host interface {
@@ -22,6 +22,8 @@ type Host interface {
 	ConfigGet(o []byte) (int, error)
 	Log(line string)
 	Now() time.Time
+	DataGet(name string, o []byte) (int, error) // a file of its own in its data folder (none yet: 0)
+	DataSet(name string, b []byte) error
 }
 
 // service: one of the person's own (its address and its token, from the plugin's card).
@@ -40,6 +42,7 @@ type Plugin struct {
 	sub           []byte // one member of it
 	val           []byte // one value
 	out           []byte
+	state         []byte // the cooking's state (cooking.go)
 }
 
 const (
@@ -50,6 +53,7 @@ const (
 // Start reads its settings: mealie_url, mealie_token, grocy_url, grocy_key (either service may be left out).
 func (p *Plugin) Start() error {
 	p.buf, p.aux, p.sub, p.val = make([]byte, maxAnswer), make([]byte, maxAnswer), make([]byte, maxMember), make([]byte, 8<<10)
+	p.state = make([]byte, 32<<10)
 	p.mealie = service{name: "Mealie", header: "Authorization: Bearer "}
 	p.grocy = service{name: "Grocy", header: "GROCY-API-KEY: "}
 	n, err := p.H.ConfigGet(p.buf)
@@ -104,6 +108,10 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 		err = p.plan(args)
 	case "kitchen_stock":
 		err = p.stock(args)
+	case "kitchen_readings": // her host's (ontology.yaml: host): the kitchen's rules' readings, never a task's
+		err = p.readings(args)
+	case "kitchen_told": // her host's: what the kitchen's rules did with an act
+		err = p.told(args)
 	default:
 		return "", errors.New("no tool " + name)
 	}

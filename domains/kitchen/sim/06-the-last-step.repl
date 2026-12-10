@@ -1,0 +1,11 @@
+% the last step: completed, and the tools are free
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+retract done(start)
+retract advanced
+assert step_is(last)
+assert cmd(next)
+run 20
+state

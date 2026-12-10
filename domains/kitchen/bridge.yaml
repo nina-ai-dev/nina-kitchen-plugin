@@ -1,0 +1,51 @@
+# The kitchen's bridge to Nina's ontology: everything she needs to know about this plugin, in her terms.
+# plugins/kitchen/joint.py checks it against the ontology and against the kitchen's own rules.
+plugin: kitchen
+domain: kitchen
+ontology: nina_ontology 2
+
+# its concepts, tied to her classes as SKOS does. Only an exact or a broad match may be reasoned about as the class;
+# the labels are the voice's words.
+concepts:
+  recipe:     {match: broad,   class: cooking, labels: {en: {pref: recipe, alt: [dish]}, ro: {pref: rețetă}}}
+  ingredient: {match: broad,   class: food,    labels: {en: {pref: ingredient}, ro: {pref: ingredient}}}
+  steam:      {match: related, class: cooking, labels: {en: {pref: steam}, ro: {pref: abur}}}
+
+# its verbs that are deeds on her classes. She marks each deed herself (mild or lasting): the plugin does not.
+offers:
+  COOK:   {deed: begin,  class: cooking, cmd: start,  about: recipe}
+  PAUSE:  {deed: pause,  class: cooking, cmd: pause}
+  RESUME: {deed: resume, class: cooking, cmd: resume}
+  STOP:   {deed: end,    class: cooking, cmd: stop}
+
+# its verbs that are no deed of hers: steps inside the procedure. Easily taken back, so not held.
+own:
+  NEXT: {cmd: next, effects: state}
+
+# what it reports, and what that is to her: edges for her ontology, and at most one idea.
+reports:
+  wait_begun: {idea: [begin, timer], waits: true, frame: [minutes, step]}   # which cooking waits on which timer is the host's
+  lacking:    {edges: ["short(food)"], readings: ["coming(cooking)"], frame: [item]}
+  completed:  {noted: [end, cooking]}
+  failed:     {}                # the stop that caused it is noted as itself
+
+# what a done verb is to her (the host tells her only when it was done)
+noted:
+  start:  [begin, cooking]
+  stop:   [end, cooking]
+
+# what its host is asked before an act (the plugin's own tool, with the verb and the call's slots): which of these
+# sets of readings holds. For COOK the person's request is their word that they are ready; the host looks at what the
+# recipe needs and what is in the house (its stock) and answers that the supplies are there, or that something is
+# lacking (its names are the report's frame). For NEXT, the kind of the step now.
+readings:
+  tool: kitchen_readings
+  verbs:
+    COOK: [[laid_out, supplies], [lacking_some]]
+    NEXT: [["step_is(work)"], ["step_is(wait)"], ["step_is(last)"]]
+  values: [minutes, item, step]   # step: the step now, in a few of the recipe's words (what a wait's timer is called)
+
+# what its host is told after each act (the plugin's own tool): the verb, and what the rules did with it (done,
+# refused, advanced, its reports). The host keeps which step it is on by what it is told, never by what it was asked:
+# a NEXT the rules refuse moves nothing.
+told: {tool: kitchen_told}

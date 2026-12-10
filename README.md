@@ -22,6 +22,23 @@ Built *ontology first* (nina-narratives `methodology/ONTOLOGY-FIRST.md`): her pr
 | `kitchen_plan {date, meal, recipe \| title}` | plan a meal (a deed) | Mealie |
 | `kitchen_stock {words}` | stock, what runs short, what is due (read) | Grocy |
 
+## 0.3.0: the kitchen's own rules
+
+It brings the kitchen's rules (`domains/kitchen`: nina-narratives `plugins/kitchen`, certified there, its image built
+by metisc; pinned in `domains/PIN`). Nina runs them beside her own (nina-live `core/packages.go`) when its digest is
+the `package_sha256` its marketplace listing pins, and her card `home_kitchen` (COOK a recipe, NEXT, PAUSE, RESUME,
+STOP) asks her rules about each act first. This module is their host, through two tools her host calls (tied `host`
+in `ontology.yaml`: never a task's):
+
+- `kitchen_readings {verb, frame}`: before COOK, whether the recipe's foods that Grocy keeps are in stock (`laid_out,
+  supplies`, or `lacking_some` with their names); without Mealie or Grocy, the person's word is enough. Before NEXT,
+  the kind of the step now (`step_is(work|wait|last)`), its first words and a wait's minutes (her timer's name).
+- `kitchen_told {verb, cmd, done, refused, advanced, reports}`: what the rules did with an act. The cooking (its
+  recipe, its steps, the step now: `kitchen-cooking.json` in its data folder) moves only by that: a refused NEXT moves
+  nothing, `advanced` goes to the next step, `completed` or `failed` ends it.
+
+A cooking under way ends when Nina restarts (her rules' state starts empty), and she says so.
+
 ## 0.2.0: it was the provisioning plugin
 
 Until 0.1.0 this was `nina-provisioning-plugin` (plugin `provisioning`, tools `provisions_*`). From 0.2.0 it is the
@@ -44,7 +61,8 @@ list, a meal planned) are asked of her rules first.
 
 ## Build and test
 
-    CGO_ENABLED=0 go test ./...      # the module in Nina's own module host, on invented answers of Mealie and Grocy
+    CGO_ENABLED=0 go test ./...      # the module in Nina's own module host, on invented answers of Mealie and Grocy;
+                                     # the kitchen's traces (domains/kitchen/sim) replayed against it; its digest
     tinygo build -target=wasip1 -buildmode=c-shared -no-debug -opt=z -o nina-kitchen.wasm ./cmd/nina-kitchen
 
 GPL-3.0 (LICENSE).

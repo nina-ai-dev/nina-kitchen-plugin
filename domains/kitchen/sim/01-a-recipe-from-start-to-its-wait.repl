@@ -1,0 +1,13 @@
+% a recipe from its start to a step that waits: supplies used, tools held, the wait reported
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+% the host takes back the answer and the readings, and gives the next step
+retract done(start)
+retract advanced
+retract cmd(start)
+assert step_is(wait)
+assert cmd(next)
+run 20
+state

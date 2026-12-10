@@ -1,0 +1,9 @@
+# The kitchen's rules: a copy of nina-narratives plugins/kitchen at catalog, with its image built there by metisc at
+# metis_lang (metisc --link kitchen, from plugins/). Nina loads it beside her own rules only when its digest is the
+# package_sha256 its marketplace listing pins (nina-live core/packages.go; ontolink.Digest: the image's four files,
+# bridge.yaml and intent.yaml). CI (package.yml) checks the copy and the image against these; the module's tests
+# check the digest. A new catalog: copy again, rebuild, and the listing's pin with it.
+catalog: ba565e88c3be73766f835a17f2bc58f4540f6eb2
+metis_lang: e6b115099fc25d498d597e88fa3a482aa9136a48
+image: kitchen v-fe4b2025cfec
+package_sha256: 811023dd4acb34fbee935d4a4e851bd1c9fec20a0de9ed53ae9b494455737340

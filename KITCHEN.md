@@ -1,5 +1,9 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+**Built in 0.3.0** (route A below): `domains/kitchen` and `domains/PIN`, the host tools `kitchen_readings` and
+`kitchen_told` (README.md), Nina's side in nina-live `core/packages.go` (design: nina-live
+`docs/design/module-hosts.md`). What follows is the design as it was reviewed.
+
 The maintainer (2026-12-10): one plugin with the kitchen, not two. This repo's module (the person's Mealie and
 Grocy) and nina-narratives `plugins/kitchen` (the cooking procedure's rules, no provider) become one plugin,
 `kitchen`, kind `full`: the WASM module and the kitchen's rule package beside it.

@@ -116,6 +116,12 @@ func hostConfigGet(outP, outCap uint32) int32
 //go:wasmimport nina log
 func hostLog(p, n uint32)
 
+//go:wasmimport nina data_get
+func hostDataGet(nameP, nameN, outP, outCap uint32) int32
+
+//go:wasmimport nina data_set
+func hostDataSet(nameP, nameN, inP, inN uint32) int32
+
 type host struct{}
 
 func n32(b []byte) uint32 { return uint32(len(b)) }
@@ -150,3 +156,19 @@ func (host) ConfigGet(o []byte) (int, error) { return result(hostConfigGet(ptr(o
 func (host) Log(line string) { hostLog(sptr(line), uint32(len(line))) }
 
 func (host) Now() time.Time { return time.Now() }
+
+func (host) DataGet(name string, o []byte) (int, error) {
+	n := hostDataGet(sptr(name), uint32(len(name)), ptr(o), n32(o))
+	runtime.KeepAlive(name)
+	return result(n, o)
+}
+
+func (host) DataSet(name string, b []byte) error {
+	n := hostDataSet(sptr(name), uint32(len(name)), ptr(b), n32(b))
+	runtime.KeepAlive(name)
+	runtime.KeepAlive(b)
+	if n < 0 {
+		return errors.New("Nina did not keep " + name + " (her log says why)")
+	}
+	return nil
+}

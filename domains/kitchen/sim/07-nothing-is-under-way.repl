@@ -1,0 +1,7 @@
+% nothing is under way: every verb but start is refused
+assert cmd(next)
+assert cmd(pause)
+assert cmd(resume)
+assert cmd(stop)
+run 20
+state

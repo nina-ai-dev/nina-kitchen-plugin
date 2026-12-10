@@ -1,0 +1,44 @@
+# The kitchen's rules this plugin brings (domains/kitchen) are the catalog's, as domains/PIN pins them: the copy is
+# nina-narratives plugins/kitchen at its catalog commit, and the image is what metisc (metis-lang at its pin) builds
+# there. The digest Nina checks (package_sha256) is the module's tests' (moduletest: TestThePackageIsThePinnedOne).
+name: package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: nina-kitchen-plugin}
+      - name: its pins (domains/PIN)
+        id: pin
+        run: |
+          cd nina-kitchen-plugin/domains
+          echo "catalog=$(sed -n 's/^catalog: //p' PIN)" >> "$GITHUB_OUTPUT"
+          echo "metis_lang=$(sed -n 's/^metis_lang: //p' PIN)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: {repository: nina-ai-dev/nina-narratives, ref: '${{ steps.pin.outputs.catalog }}', path: nina-narratives}
+      - uses: actions/checkout@v4
+        with: {repository: metis-lang-dev/metis-lang, ref: '${{ steps.pin.outputs.metis_lang }}', path: metis-lang}
+      - name: metisc, kept between runs (by the pinned metis-lang)
+        id: metisc
+        uses: actions/cache@v4
+        with: {path: metis-lang/src/metisc, key: "metisc-ubuntu-24.04-${{ steps.pin.outputs.metis_lang }}"}
+      - name: metisc (OCaml, stdlib only)
+        if: steps.metisc.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ocaml-nox
+          make -s -C metis-lang/src metisc
+      - name: the copy is the catalog's
+        run: diff -r --exclude=image nina-narratives/plugins/kitchen nina-kitchen-plugin/domains/kitchen
+      - name: the image is the catalog's, built by the pinned metisc
+        run: |
+          cd nina-narratives/plugins
+          METIS_HOME="$PWD/.." ../../metis-lang/src/metisc --link kitchen | grep -E '^(image|result)'
+          img=$(ls -d kitchen/build/kitchen.image.v-*)
+          grep -qx "image: kitchen ${img##*.image.}" ../../nina-kitchen-plugin/domains/PIN
+          for f in image.json tools.json members/kitchen/ground.wire members/kitchen/sidecar.json; do
+            cmp "$img/$f" "../../nina-kitchen-plugin/domains/kitchen/image/$f"
+          done
+          echo "the kitchen's package: the catalog's, as pinned"

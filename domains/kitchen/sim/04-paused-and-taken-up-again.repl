@@ -1,0 +1,17 @@
+% set aside, then taken up again; a next while it is set aside is refused
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+retract done(start)
+retract advanced
+assert cmd(pause)
+run 20
+retract done(pause)
+assert step_is(work)
+assert cmd(next)
+run 20
+retract refused(next)
+assert cmd(resume)
+run 20
+state

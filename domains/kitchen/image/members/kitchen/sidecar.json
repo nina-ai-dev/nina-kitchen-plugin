@@ -1,0 +1,1089 @@
+{
+ "format": "metis-sidecar/1",
+ "catalog": "kitchen",
+ "key": "093fe10e97912d5c98b64695d4f49999856d0ffc739fd01549edddfd7deb372f",
+ "extensions": [],
+ "init": {
+  "potential": 1,
+  "tools_free": 1
+ },
+ "steps": 0,
+ "stages": [
+  "serve"
+ ],
+ "events": [
+  {
+   "i": 0,
+   "canon": 18,
+   "name": "start",
+   "rule": "start",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We start: the supplies are used, the tools are in use."
+  },
+  {
+   "i": 1,
+   "canon": 14,
+   "name": "start_lacking",
+   "rule": "start_lacking",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Something is missing: we can't start yet."
+  },
+  {
+   "i": 2,
+   "canon": 16,
+   "name": "start_on",
+   "rule": "start_on",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is already under way."
+  },
+  {
+   "i": 3,
+   "canon": 17,
+   "name": "start_waiting",
+   "rule": "start_waiting",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is already under way."
+  },
+  {
+   "i": 4,
+   "canon": 15,
+   "name": "start_paused",
+   "rule": "start_paused",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is already under way."
+  },
+  {
+   "i": 5,
+   "canon": 0,
+   "name": "next",
+   "rule": "next",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Next step."
+  },
+  {
+   "i": 6,
+   "canon": 5,
+   "name": "next_wait",
+   "rule": "next_wait",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "This step needs to wait."
+  },
+  {
+   "i": 7,
+   "canon": 4,
+   "name": "next_last",
+   "rule": "next_last",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "That was the last step: it is done, and the tools are free."
+  },
+  {
+   "i": 8,
+   "canon": 3,
+   "name": "next_waiting",
+   "rule": "next_waiting",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Not yet: this step still waits."
+  },
+  {
+   "i": 9,
+   "canon": 1,
+   "name": "next_paused",
+   "rule": "next_paused",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is set aside: take it up again first."
+  },
+  {
+   "i": 10,
+   "canon": 2,
+   "name": "next_none",
+   "rule": "next_none",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 11,
+   "canon": 9,
+   "name": "pause",
+   "rule": "pause",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We set it aside."
+  },
+  {
+   "i": 12,
+   "canon": 8,
+   "name": "pause_waiting",
+   "rule": "pause_waiting",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It waits anyway."
+  },
+  {
+   "i": 13,
+   "canon": 6,
+   "name": "pause_paused",
+   "rule": "pause_paused",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is set aside already."
+  },
+  {
+   "i": 14,
+   "canon": 7,
+   "name": "pause_none",
+   "rule": "pause_none",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 15,
+   "canon": 13,
+   "name": "resume",
+   "rule": "resume",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "The wait is over: on we go."
+  },
+  {
+   "i": 16,
+   "canon": 12,
+   "name": "resume_paused",
+   "rule": "resume_paused",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We take it up again."
+  },
+  {
+   "i": 17,
+   "canon": 11,
+   "name": "resume_on",
+   "rule": "resume_on",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "It is going on."
+  },
+  {
+   "i": 18,
+   "canon": 10,
+   "name": "resume_none",
+   "rule": "resume_none",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 19,
+   "canon": 21,
+   "name": "stop",
+   "rule": "stop",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We stop here: the tools are free, what was used is used."
+  },
+  {
+   "i": 20,
+   "canon": 22,
+   "name": "stop_waiting",
+   "rule": "stop_waiting",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We stop here: the tools are free, what was used is used."
+  },
+  {
+   "i": 21,
+   "canon": 20,
+   "name": "stop_paused",
+   "rule": "stop_paused",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "We stop here: the tools are free, what was used is used."
+  },
+  {
+   "i": 22,
+   "canon": 19,
+   "name": "stop_none",
+   "rule": "stop_none",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  }
+ ],
+ "cards": [
+  {
+   "name": "kitchen",
+   "text": "design: a kitchen plugin on Nina's ontology; compiled and traced, not certified, not deployed",
+   "relation": "served",
+   "moves": [],
+   "effects": [],
+   "slots": [
+    "verb",
+    "step"
+   ]
+  }
+ ],
+ "queries": [],
+ "script": [
+  {
+   "name": "kitchen",
+   "relation": "served",
+   "text": "design: a kitchen plugin on Nina's ontology; compiled and traced, not certified, not deployed",
+   "clauses": [
+    {
+     "name": "start",
+     "stage": "serve",
+     "doc": "We start: the supplies are used, the tools are in use.",
+     "premises": [
+      {
+       "atom": "cmd(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "laid_out",
+       "n": 1,
+       "kept": true
+      },
+      {
+       "atom": "supplies",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_free",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_held",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "advanced",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(start)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "start_lacking",
+     "stage": "serve",
+     "doc": "Something is missing: we can't start yet.",
+     "premises": [
+      {
+       "atom": "cmd(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": true
+      },
+      {
+       "atom": "lacking_some",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "lacking",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "start_on",
+     "stage": "serve",
+     "doc": "It is already under way.",
+     "premises": [
+      {
+       "atom": "cmd(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(start)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "start_waiting",
+     "stage": "serve",
+     "doc": "It is already under way.",
+     "premises": [
+      {
+       "atom": "cmd(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(start)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "start_paused",
+     "stage": "serve",
+     "doc": "It is already under way.",
+     "premises": [
+      {
+       "atom": "cmd(start)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(start)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next",
+     "stage": "serve",
+     "doc": "Next step.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": true
+      },
+      {
+       "atom": "step_is(work)",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "advanced",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next_wait",
+     "stage": "serve",
+     "doc": "This step needs to wait.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "step_is(wait)",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "wait_begun",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next_last",
+     "stage": "serve",
+     "doc": "That was the last step: it is done, and the tools are free.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "step_is(last)",
+       "n": 1,
+       "kept": true
+      },
+      {
+       "atom": "tools_held",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_free",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "completed",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next_waiting",
+     "stage": "serve",
+     "doc": "Not yet: this step still waits.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next_paused",
+     "stage": "serve",
+     "doc": "It is set aside: take it up again first.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "next_none",
+     "stage": "serve",
+     "doc": "Nothing is under way.",
+     "premises": [
+      {
+       "atom": "cmd(next)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(next)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "pause",
+     "stage": "serve",
+     "doc": "We set it aside.",
+     "premises": [
+      {
+       "atom": "cmd(pause)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(pause)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "pause_waiting",
+     "stage": "serve",
+     "doc": "It waits anyway.",
+     "premises": [
+      {
+       "atom": "cmd(pause)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(pause)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "pause_paused",
+     "stage": "serve",
+     "doc": "It is set aside already.",
+     "premises": [
+      {
+       "atom": "cmd(pause)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(pause)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "pause_none",
+     "stage": "serve",
+     "doc": "Nothing is under way.",
+     "premises": [
+      {
+       "atom": "cmd(pause)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(pause)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "resume",
+     "stage": "serve",
+     "doc": "The wait is over: on we go.",
+     "premises": [
+      {
+       "atom": "cmd(resume)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "advanced",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(resume)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "resume_paused",
+     "stage": "serve",
+     "doc": "We take it up again.",
+     "premises": [
+      {
+       "atom": "cmd(resume)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(resume)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "resume_on",
+     "stage": "serve",
+     "doc": "It is going on.",
+     "premises": [
+      {
+       "atom": "cmd(resume)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(resume)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "resume_none",
+     "stage": "serve",
+     "doc": "Nothing is under way.",
+     "premises": [
+      {
+       "atom": "cmd(resume)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(resume)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "stop",
+     "stage": "serve",
+     "doc": "We stop here: the tools are free, what was used is used.",
+     "premises": [
+      {
+       "atom": "cmd(stop)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "under_way",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_held",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_free",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "failed",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(stop)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "stop_waiting",
+     "stage": "serve",
+     "doc": "We stop here: the tools are free, what was used is used.",
+     "premises": [
+      {
+       "atom": "cmd(stop)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "waiting",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_held",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_free",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "failed",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(stop)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "stop_paused",
+     "stage": "serve",
+     "doc": "We stop here: the tools are free, what was used is used.",
+     "premises": [
+      {
+       "atom": "cmd(stop)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "paused",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_held",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "effects": [
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "tools_free",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "failed",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "done(stop)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    },
+    {
+     "name": "stop_none",
+     "stage": "serve",
+     "doc": "Nothing is under way.",
+     "premises": [
+      {
+       "atom": "cmd(stop)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "potential",
+       "n": 1,
+       "kept": true
+      }
+     ],
+     "effects": [
+      {
+       "atom": "refused(stop)",
+       "n": 1,
+       "kept": false
+      }
+     ],
+     "target": null
+    }
+   ],
+   "atoms": [
+    {
+     "name": "potential",
+     "doc": ""
+    },
+    {
+     "name": "under_way",
+     "doc": ""
+    },
+    {
+     "name": "waiting",
+     "doc": ""
+    },
+    {
+     "name": "paused",
+     "doc": ""
+    },
+    {
+     "name": "tools_free",
+     "doc": ""
+    },
+    {
+     "name": "tools_held",
+     "doc": ""
+    },
+    {
+     "name": "supplies",
+     "doc": ""
+    },
+    {
+     "name": "step_is",
+     "doc": ""
+    },
+    {
+     "name": "laid_out",
+     "doc": ""
+    },
+    {
+     "name": "lacking_some",
+     "doc": ""
+    },
+    {
+     "name": "cmd",
+     "doc": ""
+    },
+    {
+     "name": "done",
+     "doc": ""
+    },
+    {
+     "name": "refused",
+     "doc": ""
+    },
+    {
+     "name": "advanced",
+     "doc": ""
+    },
+    {
+     "name": "wait_begun",
+     "doc": ""
+    },
+    {
+     "name": "lacking",
+     "doc": ""
+    },
+    {
+     "name": "completed",
+     "doc": ""
+    },
+    {
+     "name": "failed",
+     "doc": ""
+    }
+   ],
+   "missing": {
+    "clause_doc": [],
+    "atom_doc": [
+     "potential",
+     "under_way",
+     "waiting",
+     "paused",
+     "tools_free",
+     "tools_held",
+     "supplies",
+     "step_is",
+     "laid_out",
+     "lacking_some",
+     "cmd",
+     "done",
+     "refused",
+     "advanced",
+     "wait_begun",
+     "lacking",
+     "completed",
+     "failed"
+    ]
+   }
+  }
+ ],
+ "ir": null
+}

@@ -1,0 +1,10 @@
+{"id": "r0000000-0000-4000-8000-000000000010", "slug": "tomato-pasta", "name": "Tomato pasta",
+ "recipeIngredient": [
+  {"display": "200 g spaghetti", "note": "", "food": {"name": "Spaghetti"}},
+  {"display": "1 jar tomato sauce", "note": "", "food": {"name": "Tomato sauce"}},
+  {"display": "salt", "note": "", "food": {"name": "Salt"}},
+  {"display": "", "note": "basil, to taste"}],
+ "recipeInstructions": [
+  {"text": "Bring a large pot of water to a boil."},
+  {"text": "Cook the spaghetti for 10 minutes, stirring now and then."},
+  {"text": "Drain, add the sauce and serve."}]}

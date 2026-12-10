@@ -1,0 +1,4 @@
+[{"product_id": "21", "amount": "2", "product": {"id": "21", "name": "Spaghetti"}},
+ {"product_id": "22", "amount": "1", "product": {"id": "22", "name": "Tomato sauce"}},
+ {"product_id": "23", "amount": "6", "product": {"id": "23", "name": "Eggs"}},
+ {"product_id": "24", "amount": "1", "product": {"id": "24", "name": "Bread"}}]

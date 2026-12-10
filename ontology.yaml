@@ -19,4 +19,6 @@ tools:                           # the field's operations
   kitchen_week: read          # read_week_plan
   kitchen_plan: {deed: set, class: plan}            # plan_meal
   kitchen_stock: read         # what is in stock and what runs short (Grocy reads a pantry)
+  kitchen_readings: host      # its package's readings (domains/kitchen/bridge.yaml readings:): Nina's call, never a task's
+  kitchen_told: host          # its package's told: what the rules did with each act
 provides: {provisioning: [entry, recipe, food, plan]}

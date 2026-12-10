@@ -1,0 +1,87 @@
+% kitchen: a plugin domain for anything cooked in steps. It is a separate image from Nina's persona: it shares no
+% type with her ontology, and meets it only through its bridge (bridge.yaml), which says what each of its verbs is
+% as a deed on one of her classes, and what each of its reports means to her.
+% Its shape is schema.org's HowTo: the stages of an action (potential, active, completed, failed); a supply is
+% "consumed" (an atom a rule uses up and never gives back); a tool is "used (but not consumed)" (held while it goes
+% on, and always given back). What the steps, the supplies and the tools ARE is the host's: nothing is listed here.
+catalog kitchen 2.
+provenance text "design: a kitchen plugin on Nina's ontology; compiled and traced, not certified, not deployed" "2026-12-01".
+layers (dyn).
+stages (serve).
+namespace kitchen produce (dyn).
+type verb {start next pause resume stop}.
+type step {work wait last}.
+
+pred potential : kitchen.                % nothing under way
+pred under_way : kitchen.
+pred waiting : kitchen.                  % under way, and a step waits out its time
+pred paused : kitchen.                   % under way, and set aside by somebody
+invariant one_phase (potential under_way waiting paused) : 1.
+pred tools_free : kitchen.
+pred tools_held : kitchen.
+invariant tools (tools_free tools_held) : 1.
+pred supplies : kitchen.                 % one set, laid out by the host once everything is there
+
+pred step_is(step) : kitchen.            % a reading: the kind of the current step
+pred laid_out : kitchen.                 % readings, one of the two: are the supplies there?
+pred lacking_some : kitchen.
+pred cmd(verb) : kitchen.                % the request, for one beat
+
+pred done(verb) : kitchen.
+pred refused(verb) : kitchen.
+pred advanced : kitchen.                 % the host: go to the next step
+pred wait_begun : kitchen.               % a report: how long is the frame's
+pred lacking : kitchen.                  % a report: what is missing is the frame's
+pred completed : kitchen.                % a report: it reached its last step
+pred failed : kitchen.                   % a report: it ended before: its supplies are gone, its tools are back
+
+stage serve {
+  %% We start: the supplies are used, the tools are in use.
+  start [dyn] : cmd(start) * potential * $laid_out * supplies * tools_free -o under_way * tools_held * advanced * done(start).
+  %% Something is missing: we can't start yet.
+  start_lacking [dyn] : cmd(start) * $potential * $lacking_some -o refused(start) * lacking.
+  %% It is already under way.
+  start_on [dyn] : cmd(start) * $under_way -o refused(start).
+  %% It is already under way.
+  start_waiting [dyn] : cmd(start) * $waiting -o refused(start).
+  %% It is already under way.
+  start_paused [dyn] : cmd(start) * $paused -o refused(start).
+  %% Next step.
+  next [dyn] : cmd(next) * $under_way * $step_is(work) -o advanced * done(next).
+  %% This step needs to wait.
+  next_wait [dyn] : cmd(next) * under_way * $step_is(wait) -o waiting * wait_begun * done(next).
+  %% That was the last step: it is done, and the tools are free.
+  next_last [dyn] : cmd(next) * under_way * $step_is(last) * tools_held -o potential * tools_free * completed * done(next).
+  %% Not yet: this step still waits.
+  next_waiting [dyn] : cmd(next) * $waiting -o refused(next).
+  %% It is set aside: take it up again first.
+  next_paused [dyn] : cmd(next) * $paused -o refused(next).
+  %% Nothing is under way.
+  next_none [dyn] : cmd(next) * $potential -o refused(next).
+  %% We set it aside.
+  pause [dyn] : cmd(pause) * under_way -o paused * done(pause).
+  %% It waits anyway.
+  pause_waiting [dyn] : cmd(pause) * $waiting -o refused(pause).
+  %% It is set aside already.
+  pause_paused [dyn] : cmd(pause) * $paused -o refused(pause).
+  %% Nothing is under way.
+  pause_none [dyn] : cmd(pause) * $potential -o refused(pause).
+  %% The wait is over: on we go.
+  resume [dyn] : cmd(resume) * waiting -o under_way * advanced * done(resume).
+  %% We take it up again.
+  resume_paused [dyn] : cmd(resume) * paused -o under_way * done(resume).
+  %% It is going on.
+  resume_on [dyn] : cmd(resume) * $under_way -o refused(resume).
+  %% Nothing is under way.
+  resume_none [dyn] : cmd(resume) * $potential -o refused(resume).
+  %% We stop here: the tools are free, what was used is used.
+  stop [dyn] : cmd(stop) * under_way * tools_held -o potential * tools_free * failed * done(stop).
+  %% We stop here: the tools are free, what was used is used.
+  stop_waiting [dyn] : cmd(stop) * waiting * tools_held -o potential * tools_free * failed * done(stop).
+  %% We stop here: the tools are free, what was used is used.
+  stop_paused [dyn] : cmd(stop) * paused * tools_held -o potential * tools_free * failed * done(stop).
+  %% Nothing is under way.
+  stop_none [dyn] : cmd(stop) * $potential -o refused(stop).
+}
+#init potential 1
+#init tools_free 1

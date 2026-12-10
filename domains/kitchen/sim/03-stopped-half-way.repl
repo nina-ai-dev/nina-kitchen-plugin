@@ -1,0 +1,11 @@
+% stopped half way: the supplies are gone, the tools are back
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+retract done(start)
+retract advanced
+retract laid_out
+assert cmd(stop)
+run 20
+state

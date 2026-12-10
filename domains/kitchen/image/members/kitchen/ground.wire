@@ -1,0 +1,27 @@
+# metis ground-wire artifact — catalog kitchen v2; GENERATED, do not edit.
+N 1 0
+E 0 -1 1 start ; c cmd(start) 1 potential 1 supplies 1 tools_free 1 ; o advanced 1 done(start) 1 tools_held 1 under_way 1 ; p laid_out 1
+E 0 -1 1 start_lacking ; c cmd(start) 1 ; o lacking 1 refused(start) 1 ; p lacking_some 1 potential 1
+E 0 -1 1 start_on ; c cmd(start) 1 ; o refused(start) 1 ; p under_way 1
+E 0 -1 1 start_waiting ; c cmd(start) 1 ; o refused(start) 1 ; p waiting 1
+E 0 -1 1 start_paused ; c cmd(start) 1 ; o refused(start) 1 ; p paused 1
+E 0 -1 1 next ; c cmd(next) 1 ; o advanced 1 done(next) 1 ; p step_is(work) 1 under_way 1
+E 0 -1 1 next_wait ; c cmd(next) 1 under_way 1 ; o done(next) 1 wait_begun 1 waiting 1 ; p step_is(wait) 1
+E 0 -1 1 next_last ; c cmd(next) 1 tools_held 1 under_way 1 ; o completed 1 done(next) 1 potential 1 tools_free 1 ; p step_is(last) 1
+E 0 -1 1 next_waiting ; c cmd(next) 1 ; o refused(next) 1 ; p waiting 1
+E 0 -1 1 next_paused ; c cmd(next) 1 ; o refused(next) 1 ; p paused 1
+E 0 -1 1 next_none ; c cmd(next) 1 ; o refused(next) 1 ; p potential 1
+E 0 -1 1 pause ; c cmd(pause) 1 under_way 1 ; o done(pause) 1 paused 1
+E 0 -1 1 pause_waiting ; c cmd(pause) 1 ; o refused(pause) 1 ; p waiting 1
+E 0 -1 1 pause_paused ; c cmd(pause) 1 ; o refused(pause) 1 ; p paused 1
+E 0 -1 1 pause_none ; c cmd(pause) 1 ; o refused(pause) 1 ; p potential 1
+E 0 -1 1 resume ; c cmd(resume) 1 waiting 1 ; o advanced 1 done(resume) 1 under_way 1
+E 0 -1 1 resume_paused ; c cmd(resume) 1 paused 1 ; o done(resume) 1 under_way 1
+E 0 -1 1 resume_on ; c cmd(resume) 1 ; o refused(resume) 1 ; p under_way 1
+E 0 -1 1 resume_none ; c cmd(resume) 1 ; o refused(resume) 1 ; p potential 1
+E 0 -1 1 stop ; c cmd(stop) 1 tools_held 1 under_way 1 ; o done(stop) 1 failed 1 potential 1 tools_free 1
+E 0 -1 1 stop_waiting ; c cmd(stop) 1 tools_held 1 waiting 1 ; o done(stop) 1 failed 1 potential 1 tools_free 1
+E 0 -1 1 stop_paused ; c cmd(stop) 1 paused 1 tools_held 1 ; o done(stop) 1 failed 1 potential 1 tools_free 1
+E 0 -1 1 stop_none ; c cmd(stop) 1 ; o refused(stop) 1 ; p potential 1
+I potential 1 tools_free 1
+S 0

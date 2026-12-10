@@ -1,0 +1,5 @@
+% something is missing: refused, and reported
+assert lacking_some
+assert cmd(start)
+run 20
+state
