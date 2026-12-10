@@ -215,7 +215,7 @@ func TestRecipesAndTheWeek(t *testing.T) {
 		t.Fatalf("to the list: %s %s", r, b)
 	}
 	a = call(t, p, "kitchen_week", `{"from": "2026-12-10", "days": 3}`)
-	if js(a["meals"]) != `[{"date":"2026-12-10","meal":"dinner","recipe":"Lemon risotto","slug":"lemon-risotto"},{"date":"2026-12-11","meal":"lunch","title":"Leftovers"}]` ||
+	if js(a["meals"]) != `[{"date":"2026-12-10","meal":"dinner","name":"Lemon risotto","recipe":"Lemon risotto","slug":"lemon-risotto"},{"date":"2026-12-11","meal":"lunch","name":"Leftovers","title":"Leftovers"}]` ||
 		!strings.Contains(s.reqs[len(s.reqs)-1], "start_date=2026-12-10&end_date=2026-12-12") {
 		t.Fatalf("week: %s %s", js(a), s.reqs[len(s.reqs)-1])
 	}

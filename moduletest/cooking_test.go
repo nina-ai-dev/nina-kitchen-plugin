@@ -317,3 +317,40 @@ func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
 		t.Error("CONTROL: no Grocy, and an answer")
 	}
 }
+
+// Nina reads what is planned as ontology.yaml's coming: says (nina-live core/coming.go): its read tool with its args
+// ($today her local day), the list named, each meal's day and name fields. The name is the recipe's, else the entry's
+// title (a note on the plan). CONTROL: not set up, the tool fails (nothing coming).
+func TestWhatIsPlannedIsReadAsItsAdapterSays(t *testing.T) {
+	b, err := os.ReadFile("../ontology.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^coming:.*\n\s+cooking: \{read: (\w+), list: (\w+), day: (\w+), title: (\w+), args: \{from: \$today, days: 1\}\}`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("ontology.yaml has no coming: cooking entry as nina-live reads it")
+	}
+	tool, list, day, title := string(m[1]), string(m[2]), string(m[3]), string(m[4])
+	p, _ := load(t, invented(), config)
+	out, err := p.Tool(context.Background(), []byte(tool), []byte(`{"from": "2026-12-10", "days": 1}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var a map[string]json.RawMessage
+	json.Unmarshal(out, &a)
+	var meals []map[string]any
+	if err := json.Unmarshal(a[list], &meals); err != nil || len(meals) != 2 {
+		t.Fatalf("%s's %s: %s (%v)", tool, list, a[list], err)
+	}
+	got := map[string]any{}
+	for _, meal := range meals {
+		got[fmt.Sprint(meal[day])] = meal[title]
+	}
+	if got["2026-12-10"] != "Lemon risotto" || got["2026-12-11"] != "Leftovers" { // a recipe's name; a note's title
+		t.Errorf("the meals' %s by %s: %v", title, day, got)
+	}
+	p, _ = load(t, invented(), "")
+	if _, err := p.Tool(context.Background(), []byte(tool), []byte(`{"from": "2026-12-10", "days": 1}`)); err == nil {
+		t.Error("CONTROL: no Mealie, and an answer")
+	}
+}

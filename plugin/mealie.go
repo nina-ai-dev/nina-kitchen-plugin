@@ -337,6 +337,11 @@ func (p *Plugin) week(args []byte) error {
 		o = p.field(o, doc, m+"title", "title")
 		o = p.field(o, doc, m+"recipe.name", "recipe")
 		o = p.field(o, doc, m+"recipe.slug", "slug")
+		if n, ok := p.get(doc, m+"recipe.name"); ok && n != "" { // name: what is planned, the recipe's name else the title
+			o = appendStr(append(o, `,"name":`...), n)
+		} else {
+			o = p.field(o, doc, m+"title", "name")
+		}
 		o = append(o, '}')
 	}
 	o = appendStr(append(o, `],"source":`...), mealieSource)

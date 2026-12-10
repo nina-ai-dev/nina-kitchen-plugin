@@ -22,6 +22,16 @@ Built *ontology first* (nina-narratives `methodology/ONTOLOGY-FIRST.md`): her pr
 | `kitchen_plan {date, meal, recipe \| title}` | plan a meal (a deed) | Mealie |
 | `kitchen_stock {words}` | stock, what runs short, what is due (read) | Grocy |
 
+## 0.3.2: the week's plan, what is coming
+
+Its `ontology.yaml` names `coming: {cooking: {read: kitchen_week, list: meals, day: date, title: name, args: {from:
+$today, days: 1}}}`: Nina reads today's meals from Mealie at the stock's moments (and after a meal planned by her),
+and a meal planned today is her reading `coming(cooking)` (nina-live `core/coming.go`). When the pantry is short while
+a meal is coming, her rules propose an entry for the shopping list; she does not add it: she tells the person what
+runs low and what is planned, and offers to put it on the list. Their yes is a request like any other
+(`kitchen_add`). `kitchen_week` gives each meal a `name`: its recipe's, else its title (a note on the plan). Without
+Mealie nothing is coming. The rules (`domains/`) are those of 0.3.1: the pin and `package_sha256` are unchanged.
+
 ## 0.3.1: the pantry, and the recipe as her class
 
 Its `ontology.yaml` names `stock: {food: {read: kitchen_stock, short: short}}`: Nina reads `kitchen_stock` when she

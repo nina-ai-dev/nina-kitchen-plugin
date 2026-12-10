@@ -9,7 +9,7 @@
 # (kitchen_readings: the recipe's supplies in stock, the step now) and what they decided (kitchen_told).
 name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
-version: 0.3.1
+version: 0.3.2
 line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -38,7 +38,7 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "Put a recipe's ingredients on a Mealie shopping list (only when the person asked for it)."
       input_schema: {type: object, properties: {recipe: {type: string, description: "its id from kitchen_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}
     - name: kitchen_week
-      description: "The meals planned in the person's Mealie: for each day from a date (today) over some days (7), the meal (breakfast, lunch, dinner…), its recipe or title."
+      description: "The meals planned in the person's Mealie: for each day from a date (today) over some days (7), the meal (breakfast, lunch, dinner…), its recipe or title, and its name (the recipe's, else the title)."
       input_schema: {type: object, properties: {from: {type: string, description: "a day as 2026-12-10"}, days: {type: integer}}}
     - name: kitchen_plan
       description: "Plan a meal in the person's Mealie: a recipe, or a meal in words, on a day (it adds to that day's plan; only what the person asked for)."
