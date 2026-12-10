@@ -286,3 +286,34 @@ func TestThePackageIsThePinnedOne(t *testing.T) {
 		t.Error("plugin.yaml's module.package is not domains/kitchen")
 	}
 }
+
+// Nina reads the stock as ontology.yaml's stock: says (nina-live core/stock.go): its read tool, called with nothing,
+// and the list named short, each item a product's name. CONTROL: not set up, the tool fails (the stock not known).
+func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
+	b, err := os.ReadFile("../ontology.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := regexp.MustCompile(`(?m)^stock:.*\n\s+food: \{read: (\w+), short: (\w+)\}`).FindSubmatch(b)
+	if m == nil {
+		t.Fatal("ontology.yaml has no stock: food entry")
+	}
+	tool, field := string(m[1]), string(m[2])
+	p, _ := load(t, invented(), config)
+	out, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var a map[string]json.RawMessage
+	json.Unmarshal(out, &a)
+	var short []struct {
+		Product string `json:"product"`
+	}
+	if err := json.Unmarshal(a[field], &short); err != nil || len(short) != 1 || short[0].Product != "Milk" {
+		t.Fatalf("%s's %s: %s (%v)", tool, field, a[field], err)
+	}
+	p, _ = load(t, invented(), "")
+	if _, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`)); err == nil {
+		t.Error("CONTROL: no Grocy, and an answer")
+	}
+}

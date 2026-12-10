@@ -9,7 +9,7 @@
 # (kitchen_readings: the recipe's supplies in stock, the step now) and what they decided (kitchen_told).
 name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
-version: 0.3.0
+version: 0.3.1
 line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm

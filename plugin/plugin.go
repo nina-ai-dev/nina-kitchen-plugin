@@ -13,7 +13,7 @@ import (
 )
 
 // Version is plugin.yaml's (a test checks it against it).
-const Version = "0.3.0"
+const Version = "0.3.1"
 
 // Host is Nina's facilities as the plugin uses them.
 type Host interface {

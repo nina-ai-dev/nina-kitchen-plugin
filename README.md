@@ -22,6 +22,16 @@ Built *ontology first* (nina-narratives `methodology/ONTOLOGY-FIRST.md`): her pr
 | `kitchen_plan {date, meal, recipe \| title}` | plan a meal (a deed) | Mealie |
 | `kitchen_stock {words}` | stock, what runs short, what is due (read) | Grocy |
 
+## 0.3.1: the pantry, and the recipe as her class
+
+Its `ontology.yaml` names `stock: {food: {read: kitchen_stock, short: short}}`: Nina reads `kitchen_stock` when she
+starts, at each change of the day's part and after an entry or a cooking of hers, and its `short` list (Grocy's
+products under their minimum) is her planner's `short(food)` or `have(food)`, and her rules' edge `short(food)` or
+`restocked(food)` when it changes (nina-live `core/stock.go`). Grocy does not say which products are food: a household
+supply kept there is read as food too. Without Grocy the stock is not known, neither short nor there. The rules are
+pinned again at catalog 2865117 (its bridge: the recipe is her class `recipe`, the procedure the concept `cooking`;
+no rule changed, the image is the same), so the listing's `package_sha256` is new.
+
 ## 0.3.0: the kitchen's own rules
 
 It brings the kitchen's rules (`domains/kitchen`: nina-narratives `plugins/kitchen`, certified there, its image built

@@ -22,3 +22,5 @@ tools:                           # the field's operations
   kitchen_readings: host      # its package's readings (domains/kitchen/bridge.yaml readings:): Nina's call, never a task's
   kitchen_told: host          # its package's told: what the rules did with each act
 provides: {provisioning: [entry, recipe, food, plan]}
+stock:                           # a supply's stock Nina reads (her host, nina-live core/stock.go; provides.yaml stocks:)
+  food: {read: kitchen_stock, short: short}   # Grocy's products under their minimum. Grocy does not say which are food: a household supply kept there is read as food too

@@ -7,7 +7,8 @@ ontology: nina_ontology 2
 # its concepts, tied to her classes as SKOS does. Only an exact or a broad match may be reasoned about as the class;
 # the labels are the voice's words.
 concepts:
-  recipe:     {match: broad,   class: cooking, labels: {en: {pref: recipe, alt: [dish]}, ro: {pref: rețetă}}}
+  cooking:    {match: exact,   class: cooking, labels: {en: {pref: cooking, alt: [making]}, ro: {pref: gătit}}}   # the procedure: what its verbs are deeds on
+  recipe:     {match: exact,   class: recipe,  labels: {en: {pref: recipe, alt: [dish]}, ro: {pref: rețetă}}}
   ingredient: {match: broad,   class: food,    labels: {en: {pref: ingredient}, ro: {pref: ingredient}}}
   steam:      {match: related, class: cooking, labels: {en: {pref: steam}, ro: {pref: abur}}}
 
