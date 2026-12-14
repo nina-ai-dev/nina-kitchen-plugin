@@ -21,6 +21,8 @@ type Host interface {
 	JSON(doc []byte, path string, o []byte) (int, error)
 	ConfigGet(o []byte) (int, error)
 	Log(line string)
+	Tell(action string, arg []byte) error
+	HTTPStart(req []byte) (uint32, error) // a request in the background; its end comes to Recv with its id
 	Now() time.Time
 	DataGet(name string, o []byte) (int, error) // a file of its own in its data folder (none yet: 0)
 	DataSet(name string, b []byte) error
@@ -43,6 +45,10 @@ type Plugin struct {
 	val           []byte // one value
 	out           []byte
 	state         []byte // the cooking's state (cooking.go)
+
+	check   selfCheck // health.go
+	links   [2]link   // Mealie's, Grocy's
+	nextAsk time.Time
 }
 
 const (
@@ -54,6 +60,7 @@ const (
 func (p *Plugin) Start() error {
 	p.buf, p.aux, p.sub, p.val = make([]byte, maxAnswer), make([]byte, maxAnswer), make([]byte, maxMember), make([]byte, 8<<10)
 	p.state = make([]byte, 32<<10)
+	p.nextAsk = p.H.Now().Add(firstAsk)
 	p.mealie = service{name: "Mealie", header: "Authorization: Bearer "}
 	p.grocy = service{name: "Grocy", header: "GROCY-API-KEY: "}
 	n, err := p.H.ConfigGet(p.buf)
@@ -76,8 +83,8 @@ func (p *Plugin) Start() error {
 	return nil
 }
 
-// Tick: nothing on a schedule.
-func (p *Plugin) Tick(time.Time) {}
+// Tick: its self-check (health.go).
+func (p *Plugin) Tick(now time.Time) { p.judge(now) }
 
 // UI: no card of its own (its settings are her Settings' card from plugin.yaml's config).
 func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
@@ -143,6 +150,11 @@ func (p *Plugin) ask(s service, method, path string, body []byte, into []byte) (
 	st, n, err := p.H.HTTP(req, into)
 	for i := range req { // its token gone from the request as soon as it is sent
 		req[i] = 0
+	}
+	if err != nil {
+		p.heard(s.name, 0)
+	} else {
+		p.heard(s.name, st)
 	}
 	if err != nil {
 		return nil, errors.New(s.name + " did not answer: " + strings.ReplaceAll(err.Error(), s.token, "…"))

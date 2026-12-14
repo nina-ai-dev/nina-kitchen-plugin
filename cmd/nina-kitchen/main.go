@@ -75,6 +75,12 @@ func ninaTool(nlen, alen uint32) uint64 {
 	return answer(unsafe.Slice(unsafe.StringData(s), len(s)))
 }
 
+//go:wasmexport nina_recv
+func ninaRecv(id, kind, n uint32) uint64 {
+	p.Recv(id, int(kind), in[:n])
+	return answer(nil)
+}
+
 //go:wasmexport nina_ui
 func ninaUI(n uint32) uint64 {
 	req := in[:n]
@@ -106,6 +112,12 @@ func ninaUI(n uint32) uint64 {
 
 //go:wasmimport nina http
 func hostHTTP(reqP, reqN, outP, outCap uint32) int64
+
+//go:wasmimport nina http_start
+func hostHTTPStart(reqP, reqN, outP, outCap uint32) int32
+
+//go:wasmimport nina tell
+func hostTell(actP, actN, argP, argN, outP, outCap uint32) int32
 
 //go:wasmimport nina json
 func hostJSON(docP, docN, pathP, pathN, outP, outCap uint32) int32
@@ -154,6 +166,22 @@ func (host) JSON(doc []byte, path string, o []byte) (int, error) {
 func (host) ConfigGet(o []byte) (int, error) { return result(hostConfigGet(ptr(o), n32(o)), o) }
 
 func (host) Log(line string) { hostLog(sptr(line), uint32(len(line))) }
+
+// why: a refusal's reason of the two below (made once).
+var why [512]byte
+
+func (host) Tell(action string, arg []byte) error {
+	_, err := result(hostTell(sptr(action), uint32(len(action)), ptr(arg), n32(arg), ptr(why[:]), n32(why[:])), why[:])
+	runtime.KeepAlive(action)
+	runtime.KeepAlive(arg)
+	return err
+}
+
+func (host) HTTPStart(req []byte) (uint32, error) {
+	id, err := result(hostHTTPStart(ptr(req), n32(req), ptr(why[:]), n32(why[:])), why[:])
+	runtime.KeepAlive(req)
+	return uint32(id), err
+}
 
 func (host) Now() time.Time { return time.Now() }
 
