@@ -2,11 +2,11 @@
 """The kitchen plugin and Nina's ontology together: two programs, each on its own, and this script as the link
 between them (a design check: no Go, no model, no semantic world; the readings are given by hand).
 
-  1. the bridge, checked against her ontology and the kitchen's rules
+  1. its port, checked against her ontology and the kitchen's rules
   2. an evening across the two programs
 
 The link's part, as this script plays it, is the reference for the runtime (ontology/RUNTIME.md):
-a verb the bridge offers is asked of her as its deed on its class; a mild deed goes ahead, a lasting one is held and
+a verb the port offers is asked of her as its deed on its class; a mild deed goes ahead, a lasting one is held and
 weighed, and goes ahead only if `weigh` is left and no `doubt` came; a done verb is noted; a report becomes her
 edges and at most one idea; her own proposal on one of the plugin's classes is carried out by the verb offering it.
 
@@ -24,7 +24,8 @@ import check as C
 from weights import sample
 
 KEEP_ONTO, KEEP_KITCHEN = ("going(",), ("potential", "under_way", "waiting", "paused", "tools_", "supplies")
-B = yaml.safe_load(open(os.path.join(HERE, "bridge.yaml")))
+import ports  # noqa: E402
+B = ports.read(HERE)
 OK = True
 
 
@@ -107,29 +108,17 @@ class Link:
         return False, []
 
 
-def bridge():
-    print("== 1. the bridge")
-    bwd, pred = C.schema(ONTO)
-    got, _ = C.extents(ONTO, C.ORDER, ["applying", "milding", "lastingly", "binds", "hints"], bwd)
-    classes = re.search(r"type class \{([^}]*)\}", open(os.path.join(ONTO, "classes", "facts.llp")).read()).group(1).split()
+def port():
+    print("== 1. the port")
+    bwd, _ = C.schema(ONTO)
+    got, _ = C.extents(ONTO, C.ORDER, ["lastingly"], bwd)
     src = open(os.path.join(HERE, "kitchen.llp")).read()
     verbs = re.search(r"type verb \{([^}]*)\}", src).group(1).split()
     preds = set(re.findall(r"(?m)^pred (\w+)", src))
-    onto = open(os.path.join(ONTO, "ontology.llp")).read()
-    say(B["ontology"] == " ".join(re.search(r"catalog (\w+) (\d+)\.", onto).groups()), f"it speaks {B['ontology']}, as this ontology is")
-    for name, c in B["concepts"].items():
-        say(c["class"] in classes and ((c["match"],) in got["binds"] or (c["match"],) in got["hints"]), f"concept {name}: {c['match']} match to {c['class']}")
-    usable = {c["class"] for c in B["concepts"].values() if (c["match"],) in got["binds"]}
-    for verb, o in B["offers"].items():
-        mark = "mild" if (o["deed"], o["class"]) in got["milding"] else "lasting" if (o["deed"], o["class"]) in got["lastingly"] else None
-        say((o["deed"], o["class"]) in got["applying"] and mark and o["cmd"] in verbs and o["class"] in usable,
-            f"{verb}: {o['deed']} {o['class']} ({mark}: {'held and weighed' if mark == 'lasting' else 'goes ahead'})")
-    for verb, o in B["own"].items():
-        say(o["cmd"] in verbs and o.get("effects") == "state", f"{verb}: its own, easily taken back")
+    why = ports.check(B, HERE)
+    say(not why and ports.compiled(HERE) == open(os.path.join(HERE, "port.rows")).read(), "its port is right, and its rows are its own" + "".join("; " + w for w in why))
     say(set(verbs) == {o["cmd"] for o in list(B["offers"].values()) + list(B["own"].values())}, "every verb of the kitchen is offered or its own")
-    for r, m in B["reports"].items():
-        atoms = (m.get("edges") or []) + (m.get("readings") or [])
-        say(r in preds and all(a.split("(")[0] in pred for a in atoms), f"report {r}: {', '.join(atoms) or 'nothing for her'}" + (f"; idea {m['idea']}" if m.get("idea") else ""))
+    say(set(B["reports"]) <= preds, "every report is one of its rules'")
     lasting = [v for v, o in B["offers"].items() if (o["deed"], o["class"]) in got["lastingly"]]
     print(f"  held for a second look: {', '.join(lasting)}")
 
@@ -170,7 +159,7 @@ def evening():
 
 
 if __name__ == "__main__":
-    bridge()
+    port()
     evening()
     print("\n" + ("ALL PASS" if OK else "SOME FAIL"))
     sys.exit(0 if OK else 1)

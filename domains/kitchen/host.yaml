@@ -1,0 +1,18 @@
+# What the kitchen's host is asked and told: the plugin's own tools (metis-runtime pkg/ontolink Host). What its verbs and
+# reports are to her is its port.llp.
+
+# what its host is asked before an act (the plugin's own tool, with the verb and the call's slots): which of these
+# sets of readings holds. For COOK the person's request is their word that they are ready; the host looks at what the
+# recipe needs and what is in the house (its stock) and answers that the supplies are there, or that something is
+# lacking (its names are the report's frame). For NEXT, the kind of the step now.
+readings:
+  tool: kitchen_readings
+  verbs:
+    COOK: [[laid_out, supplies], [lacking_some]]
+    NEXT: [["step_is(work)"], ["step_is(wait)"], ["step_is(last)"]]
+  values: [minutes, item, step]   # step: the step now, in a few of the recipe's words (what a wait's timer is called)
+
+# what its host is told after each act (the plugin's own tool): the verb, and what the rules did with it (done,
+# refused, advanced, its reports). The host keeps which step it is on by what it is told, never by what it was asked:
+# a NEXT the rules refuse moves nothing.
+told: {tool: kitchen_told}

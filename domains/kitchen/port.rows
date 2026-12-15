@@ -1,0 +1,78 @@
+# metis rows — catalog kitchen_port v1; GENERATED, do not edit.
+W 1
+E offering offered does fits told_by usual persons filled runs fired_by approved_for
+E owning own passes drafts runs
+E replaying replayed replays
+E naming notion stands_for
+E reporting report reports gives raises shows proposes happened opens_wait
+E noting command notes
+E observing sensor measures
+T offered verb base
+T own verb open
+T replayed verb open
+T command - open
+T notion - base
+T report - open
+T sensor - base
+T kitchen_verb offered closed cook pause resume stop
+T kitchen_own own closed next
+T kitchen_command command closed start pause resume stop next
+T kitchen_report report closed wait_begun lacking completed failed
+T kitchen_notion notion closed cooking recipe ingredient steam
+H approved_for
+H does
+h cook begin cooking
+h pause pause cooking
+h resume resume cooking
+h stop end cooking
+H drafts
+H filled
+H fired_by
+H fits
+h cook
+h pause
+h resume
+h stop
+H gives
+h lacking item
+h wait_begun minutes
+h wait_begun step
+H happened
+h completed end cooking
+H measures
+H notes
+h start begin cooking
+h stop end cooking
+H opens_wait
+h wait_begun
+H passes
+h *own
+h next
+H persons
+H proposes
+h wait_begun begin timer
+H raises
+h lacking short food
+H replays
+h *replayed
+H reports
+h *report
+h completed
+h failed
+h lacking
+h wait_begun
+H runs
+h cook start
+h next next
+h pause pause
+h resume resume
+h stop stop
+H shows
+h lacking coming cooking
+H stands_for
+h cooking exact cooking
+h ingredient broad food
+h recipe exact recipe
+h steam related cooking
+H told_by
+H usual

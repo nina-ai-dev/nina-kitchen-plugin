@@ -1,4 +1,4 @@
-# The kitchen's intents, for the voice. What each is to Nina is in bridge.yaml.
+# The kitchen's intents, for the voice. What each is to Nina is in port.llp.
 verbs:
   - {verb: COOK, meaning: "start cooking a recipe (recipe)"}
   - {verb: NEXT, meaning: "the next step"}

@@ -13,7 +13,7 @@ Grocy) and nina-narratives `plugins/kitchen` (the cooking procedure's rules, no 
 | Part | Where | What it does |
 |---|---|---|
 | The module | this repo, 0.1.0 | ten tools over Mealie (lists, recipes, the week's meals) and Grocy (stock, what runs short), tied by `ontology.yaml` |
-| The kitchen's rules | nina-narratives `plugins/kitchen` (`kitchen.llp`, `bridge.yaml`, `intent.yaml`, `domain.yaml`, `joint.py`, `sim/`) | a procedure in steps: `start next pause resume stop`; readings in: `laid_out`, `lacking_some`, `supplies`, `step_is(work\|wait\|last)`, `cmd`; reports out: `wait_begun` (a timer idea), `lacking` (edges `short(food)`, readings `coming(cooking)`), `completed`, `failed` |
+| The kitchen's rules | nina-narratives `plugins/kitchen` (`kitchen.llp`, `port.llp`, `port.rows`, `host.yaml`, `intent.yaml`, `domain.yaml`, `joint.py`, `sim/`) | a procedure in steps: `start next pause resume stop`; readings in: `laid_out`, `lacking_some`, `supplies`, `step_is(work\|wait\|last)`, `cmd`; reports out: `wait_begun` (a timer idea), `lacking` (edges `short(food)`, readings `coming(cooking)`), `completed`, `failed` |
 | Its composition | nina-narratives `workspaces/persona-kitchen/domains/kitchen` (a member copy with `kitchen_domain.llp`) | certified there (`kitchen 7 traces`, `joint.py`); **not** in the home's composition (`devices/`) |
 | Its host | `nina_world.host:kitchen`, the SITL's (Python); the readings come from the person's report (`cognition/interfaces/world/kitchen.yaml`) | **nina-live has no kitchen host**: in her home today the package would run with nobody writing its readings or acting on its reports |
 
@@ -35,7 +35,7 @@ history, as Home Assistant's packages were.
 ### 1. A Mealie recipe is what COOK starts
 
 `provisions_recipe` gives the recipe's ingredients and its steps (text). `COOK {recipe}` is `begin cooking` about
-`recipe` (bridge). The kitchen then needs, per step, `step_is(work|wait|last)`, and `advanced` and `wait_begun`
+`recipe` (its port). The kitchen then needs, per step, `step_is(work|wait|last)`, and `advanced` and `wait_begun`
 acted on.
 
 - **Works with `kitchen.llp` unchanged.** The rules say nothing of what a step is ("what the steps, the supplies
@@ -52,7 +52,7 @@ acted on.
 
 ### 2. The kitchen's `lacking` gives `short(food)`, and an entry is added by the module's tool
 
-`start_lacking` refuses `start` and reports `lacking`, frame `[item]`. The bridge turns it into the edges
+`start_lacking` refuses `start` and reports `lacking`, frame `[item]`. Its port turns it into the edges
 `short(food)` and the reading `coming(cooking)`. Her planner then plans `add entry`.
 
 - **Works unchanged, seen live tonight** (the plan gate, nina-live 5542619). For "dinner, food short" her plan's

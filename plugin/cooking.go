@@ -10,7 +10,7 @@ import (
 
 // The kitchen's rules (domains/kitchen, a certified package Nina runs beside her own) decide what happens to a
 // cooking; this module is their host. Before an act of COOK or NEXT her link asks kitchen_readings what the rules read
-// of the world (bridge.yaml readings:); after each act it tells kitchen_told what they did (told:). The cooking's
+// of the world (host.yaml readings:); after each act it tells kitchen_told what they did (told:). The cooking's
 // state (its recipe, its steps, the step now) is kept in the module's data folder, and it moves only by what it was
 // told was decided: a step goes on when the rules advanced it, never because a NEXT was asked.
 
@@ -32,7 +32,7 @@ type state struct {
 	now, asked *cooking
 }
 
-// readings: kitchen_readings {"verb", "frame"} → {"atoms": [...], "values": {...}}: one of the sets the bridge declares
+// readings: kitchen_readings {"verb", "frame"} → {"atoms": [...], "values": {...}}: one of the sets host.yaml declares
 // for the verb. COOK: the recipe's supplies are there (laid_out, supplies) or some are lacking (lacking_some, with
 // their names); NEXT: the kind of the step now (step_is(work|wait|last)), its words, and a wait's minutes.
 func (p *Plugin) readings(args []byte) error {

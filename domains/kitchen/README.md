@@ -4,8 +4,8 @@ A design, compiled and traced; not certified, not deployed, in no composition. I
 of its own.
 
     kitchen.llp     its rules: a procedure in steps (start, next, pause, resume, stop), supplies used up, tools given back
-    bridge.yaml     its concepts, verbs and reports in the ontology's terms
+    port.llp        its concepts, verbs and reports in the ontology's terms
     sim/            its own traces for the metis shell:    ontology/pysim.py plugins/kitchen/sim
-    joint.py        the bridge checked, and an evening across the kitchen and the ontology as two programs
+    joint.py        the port checked, and an evening across the kitchen and the ontology as two programs
 
-It shares no type with the ontology: the two meet only through the bridge, as two certified images would.
+It shares no type with the ontology: the two meet only through the port, as two certified images would.

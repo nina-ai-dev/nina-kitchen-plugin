@@ -105,14 +105,41 @@
   {
    "i": 10,
    "canon": 2,
-   "name": "next_none",
-   "rule": "next_none",
+   "name": "nothing_under_way[V=next]",
+   "rule": "nothing_under_way",
    "kind": "clause",
    "stage": "serve",
    "line": "Nothing is under way."
   },
   {
    "i": 11,
+   "canon": 7,
+   "name": "nothing_under_way[V=pause]",
+   "rule": "nothing_under_way",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 12,
+   "canon": 10,
+   "name": "nothing_under_way[V=resume]",
+   "rule": "nothing_under_way",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 13,
+   "canon": 19,
+   "name": "nothing_under_way[V=stop]",
+   "rule": "nothing_under_way",
+   "kind": "clause",
+   "stage": "serve",
+   "line": "Nothing is under way."
+  },
+  {
+   "i": 14,
    "canon": 9,
    "name": "pause",
    "rule": "pause",
@@ -121,7 +148,7 @@
    "line": "We set it aside."
   },
   {
-   "i": 12,
+   "i": 15,
    "canon": 8,
    "name": "pause_waiting",
    "rule": "pause_waiting",
@@ -130,7 +157,7 @@
    "line": "It waits anyway."
   },
   {
-   "i": 13,
+   "i": 16,
    "canon": 6,
    "name": "pause_paused",
    "rule": "pause_paused",
@@ -139,16 +166,7 @@
    "line": "It is set aside already."
   },
   {
-   "i": 14,
-   "canon": 7,
-   "name": "pause_none",
-   "rule": "pause_none",
-   "kind": "clause",
-   "stage": "serve",
-   "line": "Nothing is under way."
-  },
-  {
-   "i": 15,
+   "i": 17,
    "canon": 13,
    "name": "resume",
    "rule": "resume",
@@ -157,7 +175,7 @@
    "line": "The wait is over: on we go."
   },
   {
-   "i": 16,
+   "i": 18,
    "canon": 12,
    "name": "resume_paused",
    "rule": "resume_paused",
@@ -166,7 +184,7 @@
    "line": "We take it up again."
   },
   {
-   "i": 17,
+   "i": 19,
    "canon": 11,
    "name": "resume_on",
    "rule": "resume_on",
@@ -175,16 +193,7 @@
    "line": "It is going on."
   },
   {
-   "i": 18,
-   "canon": 10,
-   "name": "resume_none",
-   "rule": "resume_none",
-   "kind": "clause",
-   "stage": "serve",
-   "line": "Nothing is under way."
-  },
-  {
-   "i": 19,
+   "i": 20,
    "canon": 21,
    "name": "stop",
    "rule": "stop",
@@ -193,7 +202,7 @@
    "line": "We stop here: the tools are free, what was used is used."
   },
   {
-   "i": 20,
+   "i": 21,
    "canon": 22,
    "name": "stop_waiting",
    "rule": "stop_waiting",
@@ -202,22 +211,13 @@
    "line": "We stop here: the tools are free, what was used is used."
   },
   {
-   "i": 21,
+   "i": 22,
    "canon": 20,
    "name": "stop_paused",
    "rule": "stop_paused",
    "kind": "clause",
    "stage": "serve",
    "line": "We stop here: the tools are free, what was used is used."
-  },
-  {
-   "i": 22,
-   "canon": 19,
-   "name": "stop_none",
-   "rule": "stop_none",
-   "kind": "clause",
-   "stage": "serve",
-   "line": "Nothing is under way."
   }
  ],
  "cards": [
@@ -581,12 +581,12 @@
      "target": null
     },
     {
-     "name": "next_none",
+     "name": "nothing_under_way",
      "stage": "serve",
      "doc": "Nothing is under way.",
      "premises": [
       {
-       "atom": "cmd(next)",
+       "atom": "cmd(V)",
        "n": 1,
        "kept": false
       },
@@ -594,11 +594,16 @@
        "atom": "potential",
        "n": 1,
        "kept": true
+      },
+      {
+       "atom": "goes_on(V)",
+       "n": 1,
+       "kept": false
       }
      ],
      "effects": [
       {
-       "atom": "refused(next)",
+       "atom": "refused(V)",
        "n": 1,
        "kept": false
       }
@@ -672,31 +677,6 @@
       },
       {
        "atom": "paused",
-       "n": 1,
-       "kept": true
-      }
-     ],
-     "effects": [
-      {
-       "atom": "refused(pause)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "pause_none",
-     "stage": "serve",
-     "doc": "Nothing is under way.",
-     "premises": [
-      {
-       "atom": "cmd(pause)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "potential",
        "n": 1,
        "kept": true
       }
@@ -787,31 +767,6 @@
       },
       {
        "atom": "under_way",
-       "n": 1,
-       "kept": true
-      }
-     ],
-     "effects": [
-      {
-       "atom": "refused(resume)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "resume_none",
-     "stage": "serve",
-     "doc": "Nothing is under way.",
-     "premises": [
-      {
-       "atom": "cmd(resume)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "potential",
        "n": 1,
        "kept": true
       }
@@ -954,31 +909,6 @@
       },
       {
        "atom": "done(stop)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "stop_none",
-     "stage": "serve",
-     "doc": "Nothing is under way.",
-     "premises": [
-      {
-       "atom": "cmd(stop)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "potential",
-       "n": 1,
-       "kept": true
-      }
-     ],
-     "effects": [
-      {
-       "atom": "refused(stop)",
        "n": 1,
        "kept": false
       }

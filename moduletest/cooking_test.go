@@ -167,7 +167,7 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 				if verb == "COOK" || verb == "NEXT" {
 					a := readings(t, p, verb, c.recipe)
 					got := slices.Sorted(slices.Values(a.Atoms))
-					want := slices.DeleteFunc(slices.Clone(s.readings), func(r string) bool { // this verb's own (its bridge's sets)
+					want := slices.DeleteFunc(slices.Clone(s.readings), func(r string) bool { // this verb's own (its host.yaml's sets)
 						return strings.HasPrefix(r, "step_is(") != (verb == "NEXT")
 					})
 					if slices.Sort(want); len(want) > 0 && !slices.Equal(got, want) {
@@ -254,7 +254,7 @@ func TestThePersonsWordWithoutTheServices(t *testing.T) {
 }
 
 // The package is the one domains/PIN pins: its digest (as nina-live's ontolink.Digest: the image's four files, then
-// bridge.yaml and intent.yaml, each "part/name length\n" and its bytes) is the pin, which the listing carries.
+// port.rows, intent.yaml and host.yaml, each "part/name length\n" and its bytes) is the pin, which the listing carries.
 func TestThePackageIsThePinnedOne(t *testing.T) {
 	pin, err := os.ReadFile("../domains/PIN")
 	if err != nil {
@@ -266,7 +266,7 @@ func TestThePackageIsThePinnedOne(t *testing.T) {
 	}
 	h := sha256.New()
 	for _, f := range [][2]string{{"image", "image.json"}, {"image", "tools.json"}, {"image", "members/kitchen/ground.wire"},
-		{"image", "members/kitchen/sidecar.json"}, {"dir", "bridge.yaml"}, {"dir", "intent.yaml"}} {
+		{"image", "members/kitchen/sidecar.json"}, {"dir", "port.rows"}, {"dir", "intent.yaml"}, {"dir", "host.yaml"}} {
 		from := "../domains/kitchen"
 		if f[0] == "image" {
 			from += "/image"

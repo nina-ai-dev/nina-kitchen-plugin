@@ -1,0 +1,47 @@
+% kitchen: what it is in Nina's terms (nina-narratives ontology/port/port.llp). Its rows: port.rows (metisc --rows).
+% everything she needs to know about this plugin, in her terms. plugins/kitchen/joint.py checks it against the
+% ontology and against the kitchen's own rules.
+catalog kitchen_port 1.
+include "ontology/port/terms.llp".
+
+% its verbs that are deeds of hers
+% its verbs that are deeds on her classes. She marks each deed herself (mild or lasting): the plugin does not.
+type kitchen_verb < offered {cook pause resume stop}.
+does(cook, begin, cooking).
+does(pause, pause, cooking).
+does(resume, resume, cooking).
+does(stop, end, cooking).
+% its own: no deed of hers
+% its verbs that are no deed of hers: steps inside the procedure. Easily taken back, so not held.
+type kitchen_own < own {next}.
+type kitchen_slot < slot {minutes step item}.
+type kitchen_command < command {start pause resume stop next}.
+type kitchen_report < report {wait_begun lacking completed failed}.
+type kitchen_edge < edge {short coming}.
+% what it reports, and what that is to her: edges for her ontology, and at most one idea.
+% what a done verb is to her (the host tells her only when it was done)
+runs(cook, start).
+runs(pause, pause).
+runs(resume, resume).
+runs(stop, stop).
+runs(next, next).
+gives(wait_begun, minutes).
+gives(wait_begun, step).
+proposes(wait_begun, begin, timer).
+opens_wait(wait_begun).
+gives(lacking, item).
+raises(lacking, short, food).
+shows(lacking, coming, cooking).
+happened(completed, end, cooking).
+notes(start, begin, cooking).
+notes(stop, end, cooking).
+% wait_begun: which cooking waits on which timer is the host's
+% failed: the stop that caused it is noted as itself
+% its notions, each tied to one class of hers
+% its concepts, tied to her classes as SKOS does. Only an exact or a broad match may be reasoned about as the class;
+% the labels are the voice's words.
+type kitchen_notion < notion {cooking recipe ingredient steam}.
+stands_for(cooking, exact, cooking).
+stands_for(recipe, exact, recipe).
+stands_for(ingredient, broad, food).
+stands_for(steam, related, cooking).
