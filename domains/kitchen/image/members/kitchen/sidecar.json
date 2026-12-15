@@ -919,75 +919,101 @@
    "atoms": [
     {
      "name": "potential",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "under_way",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "waiting",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "paused",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "tools_free",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "tools_held",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "supplies",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "step_is",
-     "doc": ""
+     "doc": "",
+     "args": [
+      "step"
+     ]
     },
     {
      "name": "laid_out",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "lacking_some",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "cmd",
-     "doc": ""
+     "doc": "",
+     "args": [
+      "verb"
+     ]
     },
     {
      "name": "done",
-     "doc": ""
+     "doc": "",
+     "args": [
+      "verb"
+     ]
     },
     {
      "name": "refused",
-     "doc": ""
+     "doc": "",
+     "args": [
+      "verb"
+     ]
     },
     {
      "name": "advanced",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "wait_begun",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "lacking",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "completed",
-     "doc": ""
+     "doc": "",
+     "args": []
     },
     {
      "name": "failed",
-     "doc": ""
+     "doc": "",
+     "args": []
     }
    ],
    "missing": {

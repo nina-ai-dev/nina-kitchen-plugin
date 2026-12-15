@@ -14,7 +14,7 @@
       "name": "kitchen",
       "role": "package",
       "bundle": "members/kitchen",
-      "bundle_key": "ec22179659eb",
+      "bundle_key": "e7300c09216e",
       "wire_key": "093fe10e97912d5c98b64695d4f49999856d0ffc739fd01549edddfd7deb372f",
       "source_key": "dd9209f8d10af7fa9338e9ced347b84822a4a812da48f1042d78f1a236d7adc1",
       "program": "kitchen.llp",
