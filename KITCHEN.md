@@ -12,7 +12,7 @@ Grocy) and nina-narratives `plugins/kitchen` (the cooking procedure's rules, no 
 
 | Part | Where | What it does |
 |---|---|---|
-| The module | this repo, 0.1.0 | ten tools over Mealie (lists, recipes, the week's meals) and Grocy (stock, what runs short), tied by `ontology.yaml` |
+| The module | this repo, 0.1.0 | ten tools over Mealie (lists, recipes, the week's meals) and Grocy (stock, what runs short), tied by its port (`port.llp`) |
 | The kitchen's rules | nina-narratives `plugins/kitchen` (`kitchen.llp`, `port.llp`, `port.rows`, `host.yaml`, `intent.yaml`, `domain.yaml`, `joint.py`, `sim/`) | a procedure in steps: `start next pause resume stop`; readings in: `laid_out`, `lacking_some`, `supplies`, `step_is(work\|wait\|last)`, `cmd`; reports out: `wait_begun` (a timer idea), `lacking` (edges `short(food)`, readings `coming(cooking)`), `completed`, `failed` |
 | Its composition | nina-narratives `workspaces/persona-kitchen/domains/kitchen` (a member copy with `kitchen_domain.llp`) | certified there (`kitchen 7 traces`, `joint.py`); **not** in the home's composition (`devices/`) |
 | Its host | `nina_world.host:kitchen`, the SITL's (Python); the readings come from the person's report (`cognition/interfaces/world/kitchen.yaml`) | **nina-live has no kitchen host**: in her home today the package would run with nobody writing its readings or acting on its reports |
@@ -95,7 +95,7 @@ Not rules, but needed:
 
 | | Keep `provisions_*` | Rename to `kitchen_*` |
 |---|---|---|
-| Adapter (`ontology.yaml`) | none | 10 lines |
+| Adapter (`port.llp`, `host.yaml`) | none | 37 lines |
 | Manifest (`plugin.yaml`) | none | 10 names; descriptions unchanged |
 | Module (`plugin/*.go`) | none | the dispatch and error texts: 25 uses in 3 files |
 | Module tests | none | 23 uses in 1 file |

@@ -24,7 +24,7 @@ Built *ontology first* (nina-narratives `methodology/ONTOLOGY-FIRST.md`): her pr
 
 ## 0.3.2: the week's plan, what is coming
 
-Its `ontology.yaml` names `coming: {cooking: {read: kitchen_week, list: meals, day: date, title: name, args: {from:
+Its `host.yaml` names `coming: {cooking: {read: kitchen_week, list: meals, day: date, title: name, args: {from:
 $today, days: 1}}}`: Nina reads today's meals from Mealie at the stock's moments (and after a meal planned by her),
 and a meal planned today is her reading `coming(cooking)` (nina-live `core/coming.go`). When the pantry is short while
 a meal is coming, her rules propose an entry for the shopping list; she does not add it: she tells the person what
@@ -34,7 +34,7 @@ Mealie nothing is coming. The rules (`domains/`) are those of 0.3.1: the pin and
 
 ## 0.3.1: the pantry, and the recipe as her class
 
-Its `ontology.yaml` names `stock: {food: {read: kitchen_stock, short: short}}`: Nina reads `kitchen_stock` when she
+Its `host.yaml` names `stock: {food: {read: kitchen_stock, short: short}}`: Nina reads `kitchen_stock` when she
 starts, at each change of the day's part and after an entry or a cooking of hers, and its `short` list (Grocy's
 products under their minimum) is her planner's `short(food)` or `have(food)`, and her rules' edge `short(food)` or
 `restocked(food)` when it changes (nina-live `core/stock.go`). Grocy does not say which products are food: a household
@@ -47,8 +47,8 @@ no rule changed, the image is the same), so the listing's `package_sha256` is ne
 It brings the kitchen's rules (`domains/kitchen`: nina-narratives `plugins/kitchen`, certified there, its image built
 by metisc; pinned in `domains/PIN`). Nina runs them beside her own (nina-live `core/packages.go`) when its digest is
 the `package_sha256` its marketplace listing pins, and her card `home_kitchen` (COOK a recipe, NEXT, PAUSE, RESUME,
-STOP) asks her rules about each act first. This module is their host, through two tools her host calls (tied `host`
-in `ontology.yaml`: never a task's):
+STOP) asks her rules about each act first. This module is their host, through two tools her host calls (hosted
+in `port.llp`, named in `host.yaml`: never a task's):
 
 - `kitchen_readings {verb, frame}`: before COOK, whether the recipe's foods that Grocy keeps are in stock (`laid_out,
   supplies`, or `lacking_some` with their names); without Mealie or Grocy, the person's word is enough. Before NEXT,
@@ -76,7 +76,7 @@ never in her log; a refused token is said as such, without it.
 ## How Nina takes it in
 
 A WASM module in her own process (her contract: nina-live `wasmplug/ABI.md`), the same file on a Pi, a PC and a
-phone. Its `ontology.yaml` ties each tool to her ontology: the reads are called as they are, the deeds (an entry on a
+phone. Its port (`port.llp`, compiled to `port.rows`) ties each tool to her ontology: the reads are called as they are, the deeds (an entry on a
 list, a meal planned) are asked of her rules first.
 
 ## Build and test

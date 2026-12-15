@@ -2,7 +2,7 @@
 // and Grocy (what is in stock, what runs short, its shopping list), each at the address and with the API token the
 // person set on the plugin's card. It answers in the terms of her ontology's provisioning field (nina-narratives
 // ontology/fields/provisioning.yaml): list, item, recipe, ingredient, week plan, supply. Its deeds are a list's
-// entries and the week's plan (her rules are asked first: its ontology.yaml); it buys and orders nothing.
+// entries and the week's plan (her rules are asked first: its port, port.llp); it buys and orders nothing.
 package plugin
 
 import (
@@ -115,7 +115,7 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 		err = p.plan(args)
 	case "kitchen_stock":
 		err = p.stock(args)
-	case "kitchen_readings": // her host's (ontology.yaml: host): the kitchen's rules' readings, never a task's
+	case "kitchen_readings": // her host's (port.llp hosted, host.yaml readings:): the kitchen's rules' readings, never a task's
 		err = p.readings(args)
 	case "kitchen_told": // her host's: what the kitchen's rules did with an act
 		err = p.told(args)

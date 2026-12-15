@@ -2,7 +2,7 @@
 # week's meals) and Grocy (what is in stock, what runs short, its shopping lists), each at the address and with the API
 # token the person sets on this plugin's card. Built ontology first (nina-narratives methodology/ONTOLOGY-FIRST.md): its
 # answers are in the terms of her provisioning field (ontology/fields/provisioning.yaml), and its deeds (an entry on a
-# list, a meal planned) are asked of her rules first (ontology.yaml). It buys and orders nothing. A module in her
+# list, a meal planned) are asked of her rules first (its port, port.llp). It buys and orders nothing. A module in her
 # process, so the same on a phone as on a Pi. Its tools are her tasks'. And it brings the kitchen's own rules
 # (domains/kitchen, certified in nina-narratives and pinned: domains/PIN): Nina runs them beside hers, her card
 # home_kitchen (COOK, NEXT, PAUSE, RESUME, STOP) asks her rules first, and this module is their host: what they read
@@ -47,7 +47,7 @@ module:                         # a WASM module in Nina's own process, on her co
     - name: kitchen_stock
       description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
-    - name: kitchen_readings      # her host's (ontology.yaml: host): never a task's
+    - name: kitchen_readings      # her host's (port.llp hosted): never a task's
       description: "The kitchen's rules' readings before an act: COOK, whether the recipe's supplies are in stock; NEXT, the kind of the step now. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, frame: {type: object}}, required: [verb]}
     - name: kitchen_told          # her host's: never a task's

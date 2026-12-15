@@ -287,16 +287,16 @@ func TestThePackageIsThePinnedOne(t *testing.T) {
 	}
 }
 
-// Nina reads the stock as ontology.yaml's stock: says (nina-live core/stock.go): its read tool, called with nothing,
+// Nina reads the stock as host.yaml's stock: says (nina-live core/stock.go): its read tool, called with nothing,
 // and the list named short, each item a product's name. CONTROL: not set up, the tool fails (the stock not known).
 func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
-	b, err := os.ReadFile("../ontology.yaml")
+	b, err := os.ReadFile("../host.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := regexp.MustCompile(`(?m)^stock:.*\n\s+food: \{read: (\w+), short: (\w+)\}`).FindSubmatch(b)
 	if m == nil {
-		t.Fatal("ontology.yaml has no stock: food entry")
+		t.Fatal("host.yaml has no stock: food entry")
 	}
 	tool, field := string(m[1]), string(m[2])
 	p, _ := load(t, invented(), config)
@@ -318,17 +318,17 @@ func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
 	}
 }
 
-// Nina reads what is planned as ontology.yaml's coming: says (nina-live core/coming.go): its read tool with its args
+// Nina reads what is planned as host.yaml's coming: says (nina-live core/coming.go): its read tool with its args
 // ($today her local day), the list named, each meal's day and name fields. The name is the recipe's, else the entry's
 // title (a note on the plan). CONTROL: not set up, the tool fails (nothing coming).
 func TestWhatIsPlannedIsReadAsItsAdapterSays(t *testing.T) {
-	b, err := os.ReadFile("../ontology.yaml")
+	b, err := os.ReadFile("../host.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := regexp.MustCompile(`(?m)^coming:.*\n\s+cooking: \{read: (\w+), list: (\w+), day: (\w+), title: (\w+), args: \{from: \$today, days: 1\}\}`).FindSubmatch(b)
 	if m == nil {
-		t.Fatal("ontology.yaml has no coming: cooking entry as nina-live reads it")
+		t.Fatal("host.yaml has no coming: cooking entry as nina-live reads it")
 	}
 	tool, list, day, title := string(m[1]), string(m[2]), string(m[3]), string(m[4])
 	p, _ := load(t, invented(), config)
