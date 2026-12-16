@@ -2,5 +2,5 @@
 % (An included file's #init lines are not the shell's: the kitchen's two are repeated below.)
 catalog kitchen_sim 1.
 include "../kitchen.llp".
-#init potential 1
+#init phase(potential) 1
 #init tools_free 1

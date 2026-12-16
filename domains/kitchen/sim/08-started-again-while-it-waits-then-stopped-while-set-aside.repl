@@ -1,0 +1,31 @@
+% a start while a step waits is refused (it is already under way); taken up, set aside, then stopped: the supplies
+% are gone, the tools are back (one rule for "already under way" and one for "we stop", whichever phase it is in)
+assert laid_out
+assert supplies
+assert cmd(start)
+run 20
+retract done(start)
+retract advanced
+retract laid_out
+assert step_is(wait)
+assert cmd(next)
+run 20
+retract done(next)
+retract wait_begun
+retract step_is(wait)
+assert cmd(start)
+run 20
+retract refused(start)
+assert cmd(resume)
+run 20
+retract done(resume)
+retract advanced
+assert cmd(pause)
+run 20
+retract done(pause)
+assert cmd(start)
+run 20
+retract refused(start)
+assert cmd(stop)
+run 20
+state

@@ -188,7 +188,7 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			going := regexp.MustCompile(`(?m)^(under_way|waiting|paused) 1$`).Match(out)
+			going := regexp.MustCompile(`(?m)^phase\((under_way|waiting|paused)\) 1$`).Match(out)
 			state, _ := os.ReadFile(filepath.Join(data, "kitchen-cooking.json"))
 			if has := bytes.Contains(state, []byte(`"now":`)); has != going {
 				t.Errorf("a cooking under way: the trace %v, the module %v (%s)", going, has, state)

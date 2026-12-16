@@ -12,11 +12,14 @@ namespace kitchen produce (dyn).
 type verb {start next pause resume stop}.
 type step {work wait last}.
 
-pred potential : kitchen.                % nothing under way
-pred under_way : kitchen.
-pred waiting : kitchen.                  % under way, and a step waits out its time
-pred paused : kitchen.                   % under way, and set aside by somebody
-invariant one_phase (potential under_way waiting paused) : 1.
+% where the cooking is, one predicate over its phase (the lifting audit: potential ~ under_way ~ waiting ~ paused were
+% one notion written four times): potential, nothing under way; under_way; waiting, under way, and a step waits out
+% its time; paused, under way, and set aside by somebody
+type kitchen_phase {potential under_way waiting paused}.
+pred phase(kitchen_phase) : kitchen.
+invariant one_phase (phase) : 1.
+bwd begun(kitchen_phase).                % under way, whichever way: every phase but potential
+begun(under_way). begun(waiting). begun(paused).
 pred tools_free : kitchen.
 pred tools_held : kitchen.
 invariant tools (tools_free tools_held) : 1.
@@ -39,45 +42,37 @@ pred failed : kitchen.                   % a report: it ended before: its suppli
 
 stage serve {
   %% We start: the supplies are used, the tools are in use.
-  start [dyn] : cmd(start) * potential * $laid_out * supplies * tools_free -o under_way * tools_held * advanced * done(start).
+  start [dyn] : cmd(start) * phase(potential) * $laid_out * supplies * tools_free -o phase(under_way) * tools_held * advanced * done(start).
   %% Something is missing: we can't start yet.
-  start_lacking [dyn] : cmd(start) * $potential * $lacking_some -o refused(start) * lacking.
+  start_lacking [dyn] : cmd(start) * $phase(potential) * $lacking_some -o refused(start) * lacking.
   %% It is already under way.
-  start_on [dyn] : cmd(start) * $under_way -o refused(start).
-  %% It is already under way.
-  start_waiting [dyn] : cmd(start) * $waiting -o refused(start).
-  %% It is already under way.
-  start_paused [dyn] : cmd(start) * $paused -o refused(start).
+  start_on [dyn] : cmd(start) * $phase(P) * begun(P) -o refused(start).
   %% Next step.
-  next [dyn] : cmd(next) * $under_way * $step_is(work) -o advanced * done(next).
+  next [dyn] : cmd(next) * $phase(under_way) * $step_is(work) -o advanced * done(next).
   %% This step needs to wait.
-  next_wait [dyn] : cmd(next) * under_way * $step_is(wait) -o waiting * wait_begun * done(next).
+  next_wait [dyn] : cmd(next) * phase(under_way) * $step_is(wait) -o phase(waiting) * wait_begun * done(next).
   %% That was the last step: it is done, and the tools are free.
-  next_last [dyn] : cmd(next) * under_way * $step_is(last) * tools_held -o potential * tools_free * completed * done(next).
+  next_last [dyn] : cmd(next) * phase(under_way) * $step_is(last) * tools_held -o phase(potential) * tools_free * completed * done(next).
   %% Not yet: this step still waits.
-  next_waiting [dyn] : cmd(next) * $waiting -o refused(next).
+  next_waiting [dyn] : cmd(next) * $phase(waiting) -o refused(next).
   %% It is set aside: take it up again first.
-  next_paused [dyn] : cmd(next) * $paused -o refused(next).
+  next_paused [dyn] : cmd(next) * $phase(paused) -o refused(next).
   %% Nothing is under way.
-  nothing_under_way [dyn] : cmd(V) * $potential * goes_on(V) -o refused(V).
+  nothing_under_way [dyn] : cmd(V) * $phase(potential) * goes_on(V) -o refused(V).
   %% We set it aside.
-  pause [dyn] : cmd(pause) * under_way -o paused * done(pause).
+  pause [dyn] : cmd(pause) * phase(under_way) -o phase(paused) * done(pause).
   %% It waits anyway.
-  pause_waiting [dyn] : cmd(pause) * $waiting -o refused(pause).
+  pause_waiting [dyn] : cmd(pause) * $phase(waiting) -o refused(pause).
   %% It is set aside already.
-  pause_paused [dyn] : cmd(pause) * $paused -o refused(pause).
+  pause_paused [dyn] : cmd(pause) * $phase(paused) -o refused(pause).
   %% The wait is over: on we go.
-  resume [dyn] : cmd(resume) * waiting -o under_way * advanced * done(resume).
+  resume [dyn] : cmd(resume) * phase(waiting) -o phase(under_way) * advanced * done(resume).
   %% We take it up again.
-  resume_paused [dyn] : cmd(resume) * paused -o under_way * done(resume).
+  resume_paused [dyn] : cmd(resume) * phase(paused) -o phase(under_way) * done(resume).
   %% It is going on.
-  resume_on [dyn] : cmd(resume) * $under_way -o refused(resume).
+  resume_on [dyn] : cmd(resume) * $phase(under_way) -o refused(resume).
   %% We stop here: the tools are free, what was used is used.
-  stop [dyn] : cmd(stop) * under_way * tools_held -o potential * tools_free * failed * done(stop).
-  %% We stop here: the tools are free, what was used is used.
-  stop_waiting [dyn] : cmd(stop) * waiting * tools_held -o potential * tools_free * failed * done(stop).
-  %% We stop here: the tools are free, what was used is used.
-  stop_paused [dyn] : cmd(stop) * paused * tools_held -o potential * tools_free * failed * done(stop).
+  stop [dyn] : cmd(stop) * phase(P) * begun(P) * tools_held -o phase(potential) * tools_free * failed * done(stop).
 }
-#init potential 1
+#init phase(potential) 1
 #init tools_free 1

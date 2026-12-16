@@ -23,7 +23,7 @@ sys.path.insert(0, ONTO)
 import check as C
 from weights import sample
 
-KEEP_ONTO, KEEP_KITCHEN = ("going(",), ("potential", "under_way", "waiting", "paused", "tools_", "supplies")
+KEEP_ONTO, KEEP_KITCHEN = ("going(",), ("phase(", "tools_", "supplies")
 import ports  # noqa: E402
 B = ports.read(HERE)
 OK = True
@@ -59,7 +59,7 @@ class Prog:
 class Link:
     def __init__(self):
         self.onto = Prog(os.path.join(ONTO, "sim", "world.llp"), KEEP_ONTO, weighted=True)
-        self.kitchen = Prog(os.path.join(HERE, "sim", "world.llp"), KEEP_KITCHEN, ["potential", "tools_free"])
+        self.kitchen = Prog(os.path.join(HERE, "sim", "world.llp"), KEEP_KITCHEN, ["phase(potential)", "tools_free"])
         self.log = []
 
     def carry(self, cmd, readings):
@@ -139,12 +139,12 @@ def evening():
     said = l.tell("became(presence,here,low)", "at(cooking,here)")
     say("propose(pause,cooking)" in said, "everybody leaves: she proposes to pause the cooking", ", ".join(said))
     done, _ = l.hers("propose(pause,cooking)", ["laid_out"])
-    say(not done and l.kitchen.state["waiting"] == 1, "the kitchen refuses: it waits anyway (her proposal is not a command)")
+    say(not done and l.kitchen.state["phase(waiting)"] == 1, "the kitchen refuses: it waits anyway (her proposal is not a command)")
     said = l.tell("over_for(cooking)")
     say(said == ["propose(resume,cooking)"], "the timer is over: she proposes to go on", ", ".join(said))
     done, _ = l.hers("propose(resume,cooking)", ["laid_out"])
-    say(done and l.kitchen.state["under_way"] == 1, "the kitchen goes on")
-    said = l.tell("became(freshness,here,low)", "at(cooking,here)")
+    say(done and l.kitchen.state["phase(under_way)"] == 1, "the kitchen goes on")
+    said = l.tell("became(freshness,here,low)", "at(cooking,here)", "still(airing,here)")   # the world: nothing airs here yet (family going)
     say("propose(begin,airing)" in said, "the air gets stale from the cooking: she proposes airing (humidity is the home's domain's)", ", ".join(x for x in said if x.startswith("propose")))
     how, done, said = l.ask("guest", "STOP")
     say(how == "held, doubted" and not done, "a guest asks to stop the cooking: fresh consent required", how)
@@ -152,7 +152,7 @@ def evening():
     say(how == "held, nothing against it" and done, "the owner asks to stop the cooking: held, weighed, stopped", how)
     how, done, said = l.ask("owner", "NEXT", ["laid_out", "step_is(last)"])
     say(not done, "next after the stop: refused")
-    say(l.onto.state["going(cooking)"] == 0 and l.kitchen.state["potential"] == 1 and l.kitchen.state["tools_free"] == 1 and l.kitchen.state["supplies"] == 0,
+    say(l.onto.state["going(cooking)"] == 0 and l.kitchen.state["phase(potential)"] == 1 and l.kitchen.state["tools_free"] == 1 and l.kitchen.state["supplies"] == 0,
         "at the end: she knows nothing is cooking; the kitchen is free, its tools back, its supplies used")
     if "-v" in sys.argv:
         print("\n".join("    " + x for x in l.log))

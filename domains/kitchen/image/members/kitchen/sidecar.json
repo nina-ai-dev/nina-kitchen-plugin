@@ -1,10 +1,10 @@
 {
  "format": "metis-sidecar/1",
  "catalog": "kitchen",
- "key": "093fe10e97912d5c98b64695d4f49999856d0ffc739fd01549edddfd7deb372f",
+ "key": "cb3551061afaf297faacad6f9f735325ef897ee18e85fdbf9b1f35d83f4f6be6",
  "extensions": [],
  "init": {
-  "potential": 1,
+  "phase(potential)": 1,
   "tools_free": 1
  },
  "steps": 0,
@@ -33,7 +33,7 @@
   {
    "i": 2,
    "canon": 16,
-   "name": "start_on",
+   "name": "start_on[P=under_way]",
    "rule": "start_on",
    "kind": "clause",
    "stage": "serve",
@@ -42,8 +42,8 @@
   {
    "i": 3,
    "canon": 17,
-   "name": "start_waiting",
-   "rule": "start_waiting",
+   "name": "start_on[P=waiting]",
+   "rule": "start_on",
    "kind": "clause",
    "stage": "serve",
    "line": "It is already under way."
@@ -51,8 +51,8 @@
   {
    "i": 4,
    "canon": 15,
-   "name": "start_paused",
-   "rule": "start_paused",
+   "name": "start_on[P=paused]",
+   "rule": "start_on",
    "kind": "clause",
    "stage": "serve",
    "line": "It is already under way."
@@ -68,7 +68,7 @@
   },
   {
    "i": 6,
-   "canon": 5,
+   "canon": 4,
    "name": "next_wait",
    "rule": "next_wait",
    "kind": "clause",
@@ -77,7 +77,7 @@
   },
   {
    "i": 7,
-   "canon": 4,
+   "canon": 5,
    "name": "next_last",
    "rule": "next_last",
    "kind": "clause",
@@ -195,7 +195,7 @@
   {
    "i": 20,
    "canon": 21,
-   "name": "stop",
+   "name": "stop[P=under_way]",
    "rule": "stop",
    "kind": "clause",
    "stage": "serve",
@@ -204,8 +204,8 @@
   {
    "i": 21,
    "canon": 22,
-   "name": "stop_waiting",
-   "rule": "stop_waiting",
+   "name": "stop[P=waiting]",
+   "rule": "stop",
    "kind": "clause",
    "stage": "serve",
    "line": "We stop here: the tools are free, what was used is used."
@@ -213,8 +213,8 @@
   {
    "i": 22,
    "canon": 20,
-   "name": "stop_paused",
-   "rule": "stop_paused",
+   "name": "stop[P=paused]",
+   "rule": "stop",
    "kind": "clause",
    "stage": "serve",
    "line": "We stop here: the tools are free, what was used is used."
@@ -229,7 +229,8 @@
    "effects": [],
    "slots": [
     "verb",
-    "step"
+    "step",
+    "kitchen_phase"
    ]
   }
  ],
@@ -251,7 +252,7 @@
        "kept": false
       },
       {
-       "atom": "potential",
+       "atom": "phase(potential)",
        "n": 1,
        "kept": false
       },
@@ -273,7 +274,7 @@
      ],
      "effects": [
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       },
@@ -306,7 +307,7 @@
        "kept": false
       },
       {
-       "atom": "potential",
+       "atom": "phase(potential)",
        "n": 1,
        "kept": true
       },
@@ -341,59 +342,14 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(P)",
        "n": 1,
        "kept": true
-      }
-     ],
-     "effects": [
-      {
-       "atom": "refused(start)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "start_waiting",
-     "stage": "serve",
-     "doc": "It is already under way.",
-     "premises": [
-      {
-       "atom": "cmd(start)",
-       "n": 1,
-       "kept": false
       },
       {
-       "atom": "waiting",
-       "n": 1,
-       "kept": true
-      }
-     ],
-     "effects": [
-      {
-       "atom": "refused(start)",
+       "atom": "begun(P)",
        "n": 1,
        "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "start_paused",
-     "stage": "serve",
-     "doc": "It is already under way.",
-     "premises": [
-      {
-       "atom": "cmd(start)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "paused",
-       "n": 1,
-       "kept": true
       }
      ],
      "effects": [
@@ -416,7 +372,7 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": true
       },
@@ -451,7 +407,7 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       },
@@ -463,7 +419,7 @@
      ],
      "effects": [
       {
-       "atom": "waiting",
+       "atom": "phase(waiting)",
        "n": 1,
        "kept": false
       },
@@ -491,7 +447,7 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       },
@@ -508,7 +464,7 @@
      ],
      "effects": [
       {
-       "atom": "potential",
+       "atom": "phase(potential)",
        "n": 1,
        "kept": false
       },
@@ -541,7 +497,7 @@
        "kept": false
       },
       {
-       "atom": "waiting",
+       "atom": "phase(waiting)",
        "n": 1,
        "kept": true
       }
@@ -566,7 +522,7 @@
        "kept": false
       },
       {
-       "atom": "paused",
+       "atom": "phase(paused)",
        "n": 1,
        "kept": true
       }
@@ -591,7 +547,7 @@
        "kept": false
       },
       {
-       "atom": "potential",
+       "atom": "phase(potential)",
        "n": 1,
        "kept": true
       },
@@ -621,14 +577,14 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       }
      ],
      "effects": [
       {
-       "atom": "paused",
+       "atom": "phase(paused)",
        "n": 1,
        "kept": false
       },
@@ -651,7 +607,7 @@
        "kept": false
       },
       {
-       "atom": "waiting",
+       "atom": "phase(waiting)",
        "n": 1,
        "kept": true
       }
@@ -676,7 +632,7 @@
        "kept": false
       },
       {
-       "atom": "paused",
+       "atom": "phase(paused)",
        "n": 1,
        "kept": true
       }
@@ -701,14 +657,14 @@
        "kept": false
       },
       {
-       "atom": "waiting",
+       "atom": "phase(waiting)",
        "n": 1,
        "kept": false
       }
      ],
      "effects": [
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       },
@@ -736,14 +692,14 @@
        "kept": false
       },
       {
-       "atom": "paused",
+       "atom": "phase(paused)",
        "n": 1,
        "kept": false
       }
      ],
      "effects": [
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": false
       },
@@ -766,7 +722,7 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(under_way)",
        "n": 1,
        "kept": true
       }
@@ -791,7 +747,12 @@
        "kept": false
       },
       {
-       "atom": "under_way",
+       "atom": "phase(P)",
+       "n": 1,
+       "kept": false
+      },
+      {
+       "atom": "begun(P)",
        "n": 1,
        "kept": false
       },
@@ -803,97 +764,7 @@
      ],
      "effects": [
       {
-       "atom": "potential",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "tools_free",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "failed",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "done(stop)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "stop_waiting",
-     "stage": "serve",
-     "doc": "We stop here: the tools are free, what was used is used.",
-     "premises": [
-      {
-       "atom": "cmd(stop)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "waiting",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "tools_held",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "effects": [
-      {
-       "atom": "potential",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "tools_free",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "failed",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "done(stop)",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "target": null
-    },
-    {
-     "name": "stop_paused",
-     "stage": "serve",
-     "doc": "We stop here: the tools are free, what was used is used.",
-     "premises": [
-      {
-       "atom": "cmd(stop)",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "paused",
-       "n": 1,
-       "kept": false
-      },
-      {
-       "atom": "tools_held",
-       "n": 1,
-       "kept": false
-      }
-     ],
-     "effects": [
-      {
-       "atom": "potential",
+       "atom": "phase(potential)",
        "n": 1,
        "kept": false
       },
@@ -918,24 +789,11 @@
    ],
    "atoms": [
     {
-     "name": "potential",
+     "name": "phase",
      "doc": "",
-     "args": []
-    },
-    {
-     "name": "under_way",
-     "doc": "",
-     "args": []
-    },
-    {
-     "name": "waiting",
-     "doc": "",
-     "args": []
-    },
-    {
-     "name": "paused",
-     "doc": "",
-     "args": []
+     "args": [
+      "kitchen_phase"
+     ]
     },
     {
      "name": "tools_free",
@@ -1019,10 +877,7 @@
    "missing": {
     "clause_doc": [],
     "atom_doc": [
-     "potential",
-     "under_way",
-     "waiting",
-     "paused",
+     "phase",
      "tools_free",
      "tools_held",
      "supplies",
