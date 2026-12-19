@@ -10,7 +10,8 @@
 name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
-version: 0.4.0
+targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
+version: 0.4.1
 line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -18,9 +19,11 @@ module:                         # a WASM module in Nina's own process, on her co
   package: {name: kitchen, dir: domains/kitchen, image: domains/kitchen/image}   # its rules (nina-live core/packages.go)
   tools:
     - name: kitchen_lists
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "The person's shopping lists, in their own Mealie and Grocy: each with its id for the other tools (mealie:… or grocy:…) and its name."
       input_schema: {type: object, properties: {}}
     - name: kitchen_items
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "What is on one shopping list: each item's id, its name, quantity and unit, a note, whether it is checked off, and how many recipes asked for it."
       input_schema: {type: object, properties: {list: {type: string, description: "a list's id from kitchen_lists"}}, required: [list]}
     - name: kitchen_add
@@ -30,21 +33,25 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "Check an item off a shopping list (bought, or no longer wanted): it stays on the list, checked."
       input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from kitchen_items"}}, required: [list, item]}
     - name: kitchen_recipes
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "Recipes in the person's Mealie by words (a dish, an ingredient; none: all): each with its id, slug, name, a description, time and servings."
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
     - name: kitchen_recipe
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "One recipe of the person's Mealie: its ingredients, its steps, servings, time and where it came from."
       input_schema: {type: object, properties: {recipe: {type: string, description: "its slug from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_recipe_to_list
       description: "Put a recipe's ingredients on a Mealie shopping list (only when the person asked for it)."
       input_schema: {type: object, properties: {recipe: {type: string, description: "its id from kitchen_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}
     - name: kitchen_week
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "The meals planned in the person's Mealie: for each day from a date (today) over some days (7), the meal (breakfast, lunch, dinner…), its recipe or title, and its name (the recipe's, else the title)."
       input_schema: {type: object, properties: {from: {type: string, description: "a day as 2026-12-10"}, days: {type: integer}}}
     - name: kitchen_plan
       description: "Plan a meal in the person's Mealie: a recipe, or a meal in words, on a day (it adds to that day's plan; only what the person asked for)."
       input_schema: {type: object, properties: {date: {type: string, description: "the day, 2026-12-10"}, meal: {type: string, enum: [breakfast, lunch, dinner, side, snack, drink, dessert]}, recipe: {type: string, description: "a recipe's id from kitchen_recipes"}, title: {type: string, description: "instead: the meal in words"}}, required: [date]}
     - name: kitchen_stock
+      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
     - name: kitchen_readings      # her host's (port.llp hosted): never a task's
