@@ -75,3 +75,36 @@ func TestAnEstimateOfCaloriesHasItsBasis(t *testing.T) {
 		t.Errorf("bell pepper as %v", f)
 	}
 }
+
+// A count said in a shopping list entry's name is its quantity (nina-controller, 2026-12-19: "two lemons" was kept as
+// a name; "two, a dozen, half: a quantity, not a name"). CONTROLs: no count, a measure, a quantity given apart, a
+// hyphenated word, the person's comma, a count alone: kept as said.
+func TestACountInANameIsAQuantity(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		q     float64
+		want  string
+		wantQ float64
+	}{
+		{"two lemons", 0, "lemons", 2},
+		{"Two Lemons", 1, "Lemons", 2}, // 1 is the default of a call that said none; the person's spelling kept
+		{"a dozen eggs", 0, "eggs", 12},
+		{"half a dozen eggs", 0, "eggs", 6},
+		{"two dozen eggs", 0, "eggs", 24},
+		{"half a melon", 0, "melon", 0.5},
+		{"3 avocados", 0, "avocados", 3},
+		{"a lemon", 0, "lemon", 1},
+		{"two lemons, organic", 0, "lemons, organic", 2},     // what follows the person's comma kept
+		{"oat milk", 0, "oat milk", 0},                       // CONTROL: no count
+		{"500 g flour", 0, "500 g flour", 0},                 // CONTROL: a measure is a line
+		{"two lemons", 3, "two lemons", 3},                   // CONTROL: a quantity given apart
+		{"seven-up cans", 0, "seven-up cans", 0},             // CONTROL: a hyphenated first word
+		{"lemons, two of them", 0, "lemons, two of them", 0}, // CONTROL: no count first
+		{"dozen", 0, "dozen", 0},                             // CONTROL: a count alone
+	} {
+		got, q := listEntry(c.name, c.q)
+		if got != c.want || q != c.wantQ {
+			t.Errorf("%q (%v): %q %v, want %q %v", c.name, c.q, got, q, c.want, c.wantQ)
+		}
+	}
+}

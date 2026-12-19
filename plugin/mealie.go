@@ -124,6 +124,7 @@ func (p *Plugin) add(args []byte) error {
 			q = f
 		}
 	}
+	name, q = listEntry(name, q) // "two lemons": lemons, 2 (Mealie's and Grocy's lists as its own)
 	note := p.str(args, "note")
 	if s.name == "Grocy" {
 		return p.grocyAdd(id, name, q, note)

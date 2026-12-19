@@ -72,6 +72,18 @@ func parseLine(text string, staples []string) ingredient {
 			i++
 			continue
 		}
+		if (w == "a" || w == "an") && i > 0 && words[i-1] == "half" { // "half a lemon", "half a dozen"
+			i++
+			continue
+		}
+		if w == "dozen" { // "a dozen", "two dozen", "half a dozen": twelve of what was said, or twelve
+			if in.Quantity == 0 {
+				in.Quantity = 1
+			}
+			in.Quantity *= 12
+			i++
+			continue
+		}
 		if q, ok := numberWords[w]; ok && (in.Quantity == 0 || w == "half") {
 			if w == "half" && in.Quantity > 0 {
 				in.Quantity += 0.5
@@ -103,6 +115,39 @@ func parseLine(text string, staples []string) ingredient {
 	in.Staple = isStaple(in.Name, staples)
 	in.Grams = grams(in)
 	return in
+}
+
+// listEntry: what goes on a shopping list, its count taken out of its name: "two lemons" is lemons, 2; "a dozen eggs"
+// eggs, 12; "half a melon" melon, 0.5 (nina-controller, 2026-12-19: "two lemons" was kept as a name, quantity 1; "two,
+// a dozen, half: a quantity, not a name"). Kept as said: a quantity given apart from the name (q other than 0 or 1);
+// a measure ("500 g flour" is a line, its unit with it); a first word that is no count ("seven-up cans", "lemons, two
+// of them"); nothing left after the count. The rest keeps the person's spelling, what follows a comma too.
+func listEntry(name string, q float64) (string, float64) {
+	f := strings.Fields(name)
+	if len(f) < 2 || q != 0 && q != 1 {
+		return name, q
+	}
+	in := parseLine(name, nil)
+	if in.Quantity <= 0 || in.Unit != "" {
+		return name, q
+	}
+	i := 0
+	for i < len(f) {
+		w := strings.ToLower(f[i])
+		if _, ok := number(w); ok {
+			i++
+			continue
+		}
+		if _, ok := numberWords[w]; ok || w == "of" {
+			i++
+			continue
+		}
+		break
+	}
+	if i == 0 || i == len(f) {
+		return name, q
+	}
+	return strings.Join(f[i:], " "), in.Quantity
 }
 
 // number: 2, 1.5, 1,5, 1/2.

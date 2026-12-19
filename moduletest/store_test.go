@@ -96,6 +96,18 @@ func TestItsOwnListAndBought(t *testing.T) {
 	}
 }
 
+// A count in the name is the entry's quantity, on its own list as a person says it ("two lemons" is lemons, 2; "a dozen
+// eggs" eggs, 12), and the same thing said again is not put on twice. CONTROL: a name with no count keeps no quantity.
+func TestACountSaidInTheNameIsItsQuantity(t *testing.T) {
+	p := ownIn(t, t.TempDir(), "")
+	for _, n := range []string{"two lemons", "a dozen eggs", "oat milk", "lemons"} {
+		call(t, p, "kitchen_add", `{"list": "own:shopping", "name": "`+n+`"}`)
+	}
+	if got := js(call(t, p, "kitchen_items", `{"list": "own:shopping"}`)["items"]); got != `[{"id":"1","name":"lemons","quantity":2},{"id":"2","name":"eggs","quantity":12},{"id":"3","name":"oat milk"}]` {
+		t.Fatalf("items: %s", got)
+	}
+}
+
 // How many calories: an estimate with its basis, per serving of the household (2 by default); a line it cannot
 // count named. CONTROL: lines that name no food it knows: no estimate, said so.
 func TestACalorieEstimateSaysItsBasis(t *testing.T) {

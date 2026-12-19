@@ -412,6 +412,11 @@ func (p *Plugin) ownAdd(args []byte) error {
 	if name == "" || len(name) > 80 {
 		return errors.New("name: what, in the person's words")
 	}
+	var q float64
+	if v := p.str(args, "quantity"); v != "" {
+		q, _ = strconv.ParseFloat(v, 64)
+	}
+	name, q = listEntry(name, q) // "two lemons": lemons, 2
 	pa, err := p.loadPantry()
 	if err != nil {
 		return err
@@ -422,10 +427,7 @@ func (p *Plugin) ownAdd(args []byte) error {
 			return nil
 		}
 	}
-	e := entry{id: strconv.Itoa(pa.nextID), name: name, note: clip(p.str(args, "note"), 120)}
-	if v := p.str(args, "quantity"); v != "" {
-		e.quantity, _ = strconv.ParseFloat(v, 64)
-	}
+	e := entry{id: strconv.Itoa(pa.nextID), name: name, note: clip(p.str(args, "note"), 120), quantity: q}
 	pa.nextID++
 	pa.list = append(pa.list, e)
 	if err := p.savePantry(pa); err != nil {
