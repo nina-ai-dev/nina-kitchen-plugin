@@ -37,6 +37,12 @@ func TestAnIngredientLineIsReadUnderneath(t *testing.T) {
 	if in := parseLine("Serve with love", testStaples); in.Text != "Serve with love" || in.Grams != 0 || in.Quantity != 0 {
 		t.Errorf("CONTROL: %+v", in)
 	}
+	for name, want := range map[string]bool{"salt to taste": true, "sugar snap peas": false, "green pepper": false,
+		"sunflower oil": true, "salted butter": false, "cold water": true, "watermelon": false} {
+		if got := isStaple(name, testStaples); got != want {
+			t.Errorf("staple %q: %v", name, got)
+		}
+	}
 	for a, b := range map[string]string{"Eggs": "egg", "tomatoes": "tomato", "cherries": "cherry", "glass": "glass", "peaches": "peach"} {
 		if key(a) != b {
 			t.Errorf("key(%q) = %q", a, key(a))

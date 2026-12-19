@@ -30,11 +30,20 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "Check an item off a shopping list (bought, or no longer wanted): it stays on the list, checked."
       input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from kitchen_items"}}, required: [list, item]}
     - name: kitchen_recipes
-      description: "Recipes in the person's Mealie by words (a dish, an ingredient; none: all): each with its id, slug, name, a description, time and servings."
+      description: "The person's recipes by words (a dish, an ingredient, a cuisine; none: all): their Mealie's (id, slug, name, a description, time, servings), or, with no Mealie, the ones kept here (id, name, minutes, the page's link)."
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
     - name: kitchen_recipe
-      description: "One recipe of the person's Mealie: its ingredients, its steps, servings, time and where it came from."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its slug from kitchen_recipes"}}, required: [recipe]}
+      description: "One recipe whole: its ingredients as written, its steps, servings, time and where it came from. With no Mealie, a kept one, with what of it the person said is out (missing; staples never) and a calorie estimate."
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its slug (Mealie) or its id or name (kept here) from kitchen_recipes"}}, required: [recipe]}
+    - name: kitchen_page
+      description: "A recipe from a page's address (typed by the person, never spoken): the page's own recipe (schema.org), held to keep. A page with no recipe on it is refused: say so."
+      input_schema: {type: object, properties: {url: {type: string, description: "the page's address, http(s)"}}, required: [url]}
+    - name: kitchen_keep
+      description: "Keep the recipe last read from a page (kitchen_page), when the person asks to keep it."
+      input_schema: {type: object, properties: {}}
+    - name: kitchen_forget
+      description: "Forget a kept recipe, when the person asks."
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its id or name from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_recipe_to_list
       description: "Put a recipe's ingredients on a Mealie shopping list (only when the person asked for it)."
       input_schema: {type: object, properties: {recipe: {type: string, description: "its id from kitchen_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}

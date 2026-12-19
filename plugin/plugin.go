@@ -136,9 +136,23 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 	case "kitchen_estimate":
 		err = p.estimateTool(args)
 	case "kitchen_recipes":
-		err = p.recipes(args)
+		if p.mealie.on() {
+			err = p.recipes(args)
+		} else {
+			err = p.ownRecipes(args)
+		}
 	case "kitchen_recipe":
-		err = p.recipe(args)
+		if p.mealie.on() {
+			err = p.recipe(args)
+		} else {
+			err = p.ownRecipe(args)
+		}
+	case "kitchen_page":
+		err = p.page(args)
+	case "kitchen_keep":
+		err = p.keep(args)
+	case "kitchen_forget":
+		err = p.forget(args)
 	case "kitchen_recipe_to_list":
 		err = p.recipeToList(args)
 	case "kitchen_week":

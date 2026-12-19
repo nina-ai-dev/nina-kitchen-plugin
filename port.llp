@@ -8,15 +8,19 @@ include "ontology/port/terms.llp".
 % its reads (Mealie's lists, items, recipes and week; Grocy's stock), and two of her host's: its package's readings
 % and what the kitchen's rules did with each act, never a task's
 type kitchen_own < own {kitchen_lists kitchen_items kitchen_recipes kitchen_recipe kitchen_week kitchen_stock
-  kitchen_estimate kitchen_readings kitchen_told}.
+  kitchen_estimate kitchen_page kitchen_readings kitchen_told}.
 hosted(kitchen_readings). hosted(kitchen_told).
 
 % the field's operations: an entry on a list added or removed (checked off), a recipe's ingredients to the list, a
 % meal planned. It buys and orders nothing.
-type kitchen_verb < offered {kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan kitchen_note}.
+type kitchen_verb < offered {kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan kitchen_note kitchen_keep
+  kitchen_forget}.
 does(kitchen_add, add, entry).
 % the person's report of what is in, a level of a home's words (its own store, 0.5): set on a supply, mild
 does(kitchen_note, set, supply).
+% a recipe read from a page, kept (a record added: mild); a kept one forgotten (a record removed: lasting)
+does(kitchen_keep, add, record).
+does(kitchen_forget, remove, record).
 does(kitchen_remove, remove, entry).
 does(kitchen_recipe_to_list, add, entry).
 does(kitchen_plan, set, plan).

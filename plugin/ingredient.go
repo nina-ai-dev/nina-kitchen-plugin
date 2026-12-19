@@ -100,11 +100,7 @@ func parseLine(text string, staples []string) ingredient {
 	if in.Quantity == 0 && in.Name == "" {
 		in.Name = s
 	}
-	for _, st := range staples {
-		if key(in.Name) == key(st) || strings.HasSuffix(" "+key(in.Name), " "+key(st)) && !strings.Contains(in.Name, "bell") {
-			in.Staple = true
-		}
-	}
+	in.Staple = isStaple(in.Name, staples)
 	in.Grams = grams(in)
 	return in
 }
@@ -177,4 +173,41 @@ func key(name string) string {
 		return s[:len(s)-1]
 	}
 	return s
+}
+
+// notStaple: words that make a staple's word name something else ("bell pepper" is a vegetable, "sugar snap peas" no
+// sugar)
+var notStaple = map[string][]string{"pepper": {"bell", "sweet", "chili", "chilli", "jalapeno", "green", "red", "yellow"},
+	"sugar": {"snap"}, "water": {"melon", "watermelon", "chestnut", "cress"}}
+
+// isStaple: a staple's words are all whole words of the name ("salt to taste", "black pepper", "olive oil"), and
+// none of the words that make it something else.
+func isStaple(name string, staples []string) bool {
+	words := strings.Fields(key(name))
+	has := func(w string) bool {
+		for _, x := range words {
+			if key(x) == key(w) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, st := range staples {
+		sw := strings.Fields(key(st))
+		all := len(sw) > 0
+		for _, w := range sw {
+			all = all && has(w)
+		}
+		for _, w := range sw {
+			for _, x := range notStaple[w] {
+				if has(x) {
+					all = false
+				}
+			}
+		}
+		if all {
+			return true
+		}
+	}
+	return false
 }

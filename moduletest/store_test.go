@@ -201,3 +201,49 @@ func TestItsCardsRoutes(t *testing.T) {
 		t.Errorf("CONTROL: added beside Mealie's list: %d", st)
 	}
 }
+
+// A recipe page by its address (scene 5): its own schema.org Recipe read (an @graph, a HowToSection), kept, found by
+// words, read whole with what of it is out (staples never) and an estimate; kept once; forgotten. CONTROLS: a page
+// with no recipe is refused in words; an address that is not http(s) is refused and nothing is fetched.
+func TestARecipePageReadAndKept(t *testing.T) {
+	s := &service{routes: [][3]string{{"GET", "pages.test/bean-soup", "page-bean-soup.html"}, {"GET", "pages.test/blog", "page-no-recipe.html"}}}
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: t.TempDir(), Out: s, Tick: -1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { p.Close(context.Background()) })
+	a := call(t, p, "kitchen_page", `{"url": "https://pages.test/bean-soup"}`)
+	r := a["recipe"].(map[string]any)
+	if r["name"] != "Invented bean soup" || r["servings"] != "4" || r["minutes"] != float64(90) || r["cuisine"] != "Romanian" ||
+		len(r["ingredients"].([]any)) != 6 || js(r["steps"]) != `["Soak the beans overnight.","Simmer the beans with the vegetables for 60 minutes.","Stir in the tomato paste and season."]` {
+		t.Fatalf("page: %s", js(a))
+	}
+	if !strings.Contains(a["source"].(string), "pages.test") {
+		t.Errorf("its source not named: %s", a["source"])
+	}
+	call(t, p, "kitchen_keep", `{}`)
+	if a := call(t, p, "kitchen_keep", `{}`); !strings.Contains(a["done"].(string), "kept already") {
+		t.Errorf("kept twice: %s", js(a))
+	}
+	if got := js(call(t, p, "kitchen_recipes", `{"words": "beans"}`)["recipes"]); got != `[{"id":"1","link":"https://pages.test/bean-soup","minutes":90,"name":"Invented bean soup"}]` {
+		t.Fatalf("found: %s", got)
+	}
+	call(t, p, "kitchen_note", `{"name": "carrots", "level": "out"}`)
+	call(t, p, "kitchen_note", `{"name": "salt", "level": "out"}`)
+	a = call(t, p, "kitchen_recipe", `{"recipe": "bean soup"}`)
+	if js(a["missing"]) != `["2 carrots"]` || a["estimate"] != "about 480 calories a serving (an estimate)" {
+		t.Fatalf("recipe: missing %s, estimate %v", js(a["missing"]), a["estimate"])
+	}
+	call(t, p, "kitchen_forget", `{"recipe": "bean soup"}`)
+	if got := js(call(t, p, "kitchen_recipes", `{}`)["recipes"]); got != `[]` {
+		t.Fatalf("forgotten: %s", got)
+	}
+	// CONTROLS
+	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "https://pages.test/blog"}`)); err == nil || !strings.Contains(err.Error(), "no recipe I can read") {
+		t.Errorf("CONTROL: a page with no recipe: %v", err)
+	}
+	n := len(s.reqs)
+	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "file:///etc/passwd"}`)); err == nil || len(s.reqs) != n {
+		t.Errorf("CONTROL: not an http address: %v, %v", err, s.reqs[n:])
+	}
+}

@@ -138,7 +138,7 @@ func call(t *testing.T, p *wasmplug.Plugin, tool, args string) map[string]any {
 	if err := json.Unmarshal(b, &a); err != nil {
 		t.Fatalf("%s: not JSON: %v: %s", tool, err, b)
 	}
-	if s, _ := a["source"].(string); tool != "kitchen_lists" && !strings.Contains(s, "the person's own") {
+	if s, _ := a["source"].(string); tool != "kitchen_lists" && tool != "kitchen_page" && !strings.Contains(s, "the person's own") {
 		t.Errorf("%s: its source not named: %q", tool, s)
 	}
 	return a
@@ -275,10 +275,10 @@ func TestGrocysStockAndList(t *testing.T) {
 func TestWhatIsNotSetUpIsSaid(t *testing.T) {
 	s := invented()
 	p, _ := load(t, s, "")
-	if _, err := p.Tool(context.Background(), []byte("kitchen_recipes"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "card in Nina's Settings") {
-		t.Errorf("kitchen_recipes: %v", err)
+	if _, err := p.Tool(context.Background(), []byte("kitchen_week"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "card in Nina's Settings") {
+		t.Errorf("kitchen_week: %v", err)
 	}
-	for _, tool := range []string{"kitchen_lists", "kitchen_stock"} {
+	for _, tool := range []string{"kitchen_lists", "kitchen_stock", "kitchen_recipes"} {
 		if b, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`)); err != nil || !strings.Contains(string(b), "kept by Nina (no server)") {
 			t.Errorf("%s, her own: %s %v", tool, b, err)
 		}
@@ -294,7 +294,7 @@ func TestWhatIsNotSetUpIsSaid(t *testing.T) {
 	}
 	s.code = 0
 	p, _ = load(t, s, `{"grocy_url": "http://grocy.test", "grocy_key": "`+grocyKey+`"}`)
-	if _, err := p.Tool(context.Background(), []byte("kitchen_recipes"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "Mealie is not set up") {
+	if _, err := p.Tool(context.Background(), []byte("kitchen_week"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "Mealie is not set up") {
 		t.Fatalf("Mealie not set up: %v", err)
 	}
 	a := call(t, p, "kitchen_lists", `{}`)
