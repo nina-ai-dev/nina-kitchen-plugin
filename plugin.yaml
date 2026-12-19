@@ -10,6 +10,7 @@
 name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
+targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
 version: 0.5.0
 line: "a home kitchen out of the box: what is in and what runs low, one shopping list, a calorie estimate; the person's own Mealie and Grocy if they have them"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
