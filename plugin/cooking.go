@@ -24,7 +24,8 @@ type step struct {
 type cooking struct {
 	recipe string
 	steps  []step
-	at     int // the step now, from 1 (0: not begun)
+	at     int      // the step now, from 1 (0: not begun)
+	foods  []string // what it uses (its ingredients' foods): lowered in her own store when it is cooked to its end
 }
 
 // state: the cooking under way (nil: none) and the one asked for, waiting for the rules' word (nil: none).
@@ -103,7 +104,13 @@ func (p *Plugin) told(args []byte) error {
 		st.now.at++
 	}
 	for i, n := 0, p.count(args, "reports"); i < n; i++ {
-		if r, _ := p.get(args, "reports."+strconv.Itoa(i)); r == "completed" || r == "failed" {
+		r, _ := p.get(args, "reports."+strconv.Itoa(i))
+		if r == "completed" && st.now != nil && p.ownStock() { // cooked to its end: what it used may be lower now
+			if _, err := p.used(st.now.foods); err != nil {
+				return err
+			}
+		}
+		if r == "completed" || r == "failed" {
 			st.now = nil
 		}
 	}
@@ -141,8 +148,28 @@ func (p *Plugin) prepare(args []byte) (*cooking, []string, error) {
 			}
 		}
 	}
-	if !p.grocy.on() || len(foods) == 0 {
+	c.foods = foods
+	if len(foods) == 0 {
 		return c, nil, nil
+	}
+	if !p.grocy.on() { // her own store: what the person said is out is lacking; what she was never told of is not
+		pa, err := p.loadPantry()
+		if err != nil {
+			return nil, nil, err
+		}
+		var missing []string
+		for _, f := range foods {
+			if parseLine(f, p.kitchen.staples).Staple {
+				continue
+			}
+			for _, it := range pa.items {
+				if it.level == "out" && sameFood(it.name, f) {
+					missing = append(missing, f)
+					break
+				}
+			}
+		}
+		return c, missing, nil
 	}
 	products, err := p.products()
 	if err != nil {
@@ -201,6 +228,10 @@ func (p *Plugin) load() (*state, error) {
 			s.minutes, _ = strconv.Atoi(mins)
 			c.steps = append(c.steps, s)
 		}
+		for i, k := 0, p.count(doc, path+".foods"); i < k; i++ {
+			f, _ := p.get(doc, path+".foods."+strconv.Itoa(i))
+			c.foods = append(c.foods, f)
+		}
 		return c
 	}
 	st.now, st.asked = read("now"), read("asked")
@@ -228,7 +259,18 @@ func (p *Plugin) save(st *state) error {
 			o = strconv.AppendInt(append(o, `,"minutes":`...), int64(s.minutes), 10)
 			o = append(o, '}')
 		}
-		o = append(o, "]}"...)
+		o = append(o, ']')
+		if len(c.foods) > 0 {
+			o = append(o, `,"foods":[`...)
+			for i, f := range c.foods {
+				if i > 0 {
+					o = append(o, ',')
+				}
+				o = appendStr(o, f)
+			}
+			o = append(o, ']')
+		}
+		o = append(o, '}')
 	}
 	put("now", st.now)
 	put("asked", st.asked)

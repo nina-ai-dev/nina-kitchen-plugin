@@ -112,3 +112,37 @@ func TestACalorieEstimateSaysItsBasis(t *testing.T) {
 		t.Errorf("CONTROL: %s", js(a))
 	}
 }
+
+// Cooking from her own store (no Grocy; the recipe Mealie's): what the person said is out is lacking (the rules
+// refuse it and say so); in again, it is laid out; cooked to its end, what it used is lowered one level, her
+// observation ("may be"), never the person's word. CONTROLS: a food she was never told of is not lacking; a cooking
+// stopped (failed) lowers nothing.
+func TestCookingFromHerOwnStore(t *testing.T) {
+	mealieOnly := `{"mealie_url": "http://mealie.test/", "mealie_token": "` + mealieToken + `"}`
+	p, _, _ := loadIn(t, cookingService(""), mealieOnly)
+	call(t, p, "kitchen_note", `{"name": "eggs", "level": "out"}`)
+	if a := readings(t, p, "COOK", "eggs"); a.Atoms[0] != "lacking_some" || a.Values["item"] != "Eggs" {
+		t.Fatalf("eggs out: %+v", a)
+	}
+	if a := readings(t, p, "COOK", "pasta"); a.Atoms[0] != "laid_out" { // CONTROL: nothing of it was said to be out
+		t.Fatalf("CONTROL: pasta, never told of: %+v", a)
+	}
+	call(t, p, "kitchen_note", `{"name": "eggs", "level": "some"}`)
+	if a := readings(t, p, "COOK", "eggs"); a.Atoms[0] != "laid_out" {
+		t.Fatalf("eggs in: %+v", a)
+	}
+	tell(t, p, "COOK", "start", act{done: true, advanced: true})
+	tell(t, p, "NEXT", "next", act{done: true, advanced: true, reports: []string{"completed"}})
+	a := call(t, p, "kitchen_stock", `{}`)
+	if got := js(a["stock"]); got != `[{"level":"low","may_be":"lower: used in a recipe cooked, not said","product":"eggs"}]` {
+		t.Fatalf("after cooking: %s", got)
+	}
+	// CONTROL: a cooking that failed lowers nothing
+	call(t, p, "kitchen_note", `{"name": "eggs", "level": "plenty"}`)
+	readings(t, p, "COOK", "eggs")
+	tell(t, p, "COOK", "start", act{done: true, advanced: true})
+	tell(t, p, "STOP", "stop", act{done: true, reports: []string{"failed"}})
+	if got := js(call(t, p, "kitchen_stock", `{}`)["stock"]); got != `[{"level":"plenty","product":"eggs"}]` {
+		t.Fatalf("CONTROL: lowered by a cooking stopped: %s", got)
+	}
+}
