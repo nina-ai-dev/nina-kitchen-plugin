@@ -106,11 +106,6 @@ func (p *Plugin) Start() error {
 // Tick: its self-check (health.go).
 func (p *Plugin) Tick(now time.Time) { p.judge(now) }
 
-// UI: no card of its own (its settings are her Settings' card from plugin.yaml's config).
-func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
-	return 404, []byte("no route " + path)
-}
-
 // Tool: its tools.
 func (p *Plugin) Tool(name string, args []byte) (string, error) {
 	var err error
@@ -167,6 +162,7 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 		p.H.Log("kitchen: " + name + ": " + err.Error()) // never a token: the reasons carry none
 		return "", err
 	}
+	p.afterDeed(name) // its card follows (ui.go)
 	return string(p.out), nil
 }
 

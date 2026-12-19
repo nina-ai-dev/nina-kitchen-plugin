@@ -1,0 +1,10 @@
+{
+  "plugin": "kitchen",
+  "title": "Kitchen",
+  "_doc": "The kitchen plugin's card (nina-live docs/design/plugin-cards.md; nina-narratives docs/design/KITCHEN.md section 6): its module web/kitchen-card.js defines nina-kitchen-card. On her Home page, collapsed: what runs low and how many are on the list; opened large: the shopping list too, ticked off as bought, added to by typing. Its settings are her Settings' card from plugin.yaml's config. The card calls the plugin's module through her panel (plugin_call) and hears its kitchen_state events.",
+  "modules": ["kitchen-card.js"],
+  "home": [["nina-kitchen-card", {}]],
+  "pages": [],
+  "settings": [],
+  "tools": {"kitchen_stock": "home", "kitchen_note": "home"}
+}

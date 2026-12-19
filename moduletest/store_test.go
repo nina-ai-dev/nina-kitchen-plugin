@@ -2,6 +2,7 @@ package moduletest
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -144,5 +145,59 @@ func TestCookingFromHerOwnStore(t *testing.T) {
 	tell(t, p, "STOP", "stop", act{done: true, reports: []string{"failed"}})
 	if got := js(call(t, p, "kitchen_stock", `{}`)["stock"]); got != `[{"level":"plenty","product":"eggs"}]` {
 		t.Fatalf("CONTROL: lowered by a cooking stopped: %s", got)
+	}
+}
+
+// Its card's routes: its state (what is in, its own list), an item added and ticked off by a tap, a level set; each
+// answer its state, and the same state told to her screens. A deed of her voice's tells it too. CONTROLS: a GET, an
+// unknown route, and an add when the list is Mealie's are refused.
+func TestItsCardsRoutes(t *testing.T) {
+	var told []string
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: t.TempDir(), Out: invented(), Tick: -1,
+		Tell: func(action string, arg []byte) error { told = append(told, action+" "+string(arg)); return nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { p.Close(context.Background()) })
+	ui := func(method, path, body string) (int, map[string]any) {
+		t.Helper()
+		st, b, err := p.UI(context.Background(), []byte(method), []byte(path), []byte(body))
+		if err != nil {
+			t.Fatalf("%s %s: %v", method, path, err)
+		}
+		var a map[string]any
+		json.Unmarshal(b, &a)
+		return st, a
+	}
+	call(t, p, "kitchen_note", `{"name": "milk", "level": "low", "store": "fridge"}`)
+	if len(told) != 1 || !strings.HasPrefix(told[0], `plugin_event {"kind":"kitchen_state","data":{"stock":{"stock":[{"product":"milk"`) {
+		t.Fatalf("her voice's deed not told to her screens: %v", told)
+	}
+	if st, a := ui("POST", "/ui/state", ""); st != 200 || js(a["stock"].(map[string]any)["short"]) != `[{"level":"low","product":"milk"}]` || js(a["list"].(map[string]any)["items"]) != `[]` {
+		t.Fatalf("state: %d %s", st, js(a))
+	}
+	n := len(told)
+	_, a := ui("POST", "/ui/add", `{"name": "milk"}`)
+	if len(told) != n+1 {
+		t.Errorf("a tap's change not told to her screens")
+	}
+	if js(a["list"].(map[string]any)["items"]) != `[{"id":"1","name":"milk"}]` {
+		t.Fatalf("added: %s", js(a))
+	}
+	_, a = ui("POST", "/ui/tick", `{"item": "1"}`)
+	if js(a["stock"].(map[string]any)["short"]) != `[]` {
+		t.Fatalf("ticked: %s", js(a))
+	}
+	if st, _ := ui("POST", "/ui/note", `{"name": "eggs", "level": "out"}`); st != 200 {
+		t.Fatalf("note: %d", st)
+	}
+	for _, bad := range [][3]string{{"GET", "/ui/state", ""}, {"POST", "/ui/nothing", ""}, {"POST", "/ui/note", `{"name": "eggs", "level": "lots"}`}} {
+		if st, _ := ui(bad[0], bad[1], bad[2]); st < 400 {
+			t.Errorf("CONTROL: %v: %d", bad, st)
+		}
+	}
+	m := ownIn(t, t.TempDir(), config)
+	if st, _, _ := m.UI(context.Background(), []byte("POST"), []byte("/ui/add"), []byte(`{"name": "milk"}`)); st != 400 {
+		t.Errorf("CONTROL: added beside Mealie's list: %d", st)
 	}
 }

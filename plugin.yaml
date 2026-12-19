@@ -59,6 +59,7 @@ module:                         # a WASM module in Nina's own process, on her co
     - name: kitchen_told          # her host's: never a task's
       description: "What the kitchen's rules did with an act (done, refused, advanced, its reports): the cooking's step follows it. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, cmd: {type: string}, done: {type: boolean}, refused: {type: boolean}, advanced: {type: boolean}, reports: {type: array, items: {type: string}}}, required: [verb, cmd]}
+web: web/cards.json             # her screens' Kitchen card (nina-live docs/design/plugin-cards.md)
 config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)
   - {key: household, label: "How many eat at home", kind: text, help: "recipes are scaled and estimated for them; empty: 2"}
   - {key: staples, label: "Always in the house", kind: text, help: "never put on the list, never missing from a recipe; empty: salt, pepper, oil, water, sugar"}
