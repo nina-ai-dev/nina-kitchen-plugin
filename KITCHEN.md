@@ -1,5 +1,10 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.0 (2026-12-20): Mealie and Grocy are taken out.** The user: "We deprecated those in design ... Both are replaced
+> by web search approach and storing grocery locally in the table on Google Documents." What follows about Mealie
+> and Grocy is the design as it was reviewed on 2026-12-10, kept as the record. Now: README.md; the Google Doc table:
+> s-e9fa3bef step 3.
+
 **Built in 0.3.0** (route A below): `domains/kitchen` and `domains/PIN`, the host tools `kitchen_readings` and
 `kitchen_told` (README.md), Nina's side in nina-live `core/packages.go` (design: nina-live
 `docs/design/module-hosts.md`). What follows is the design as it was reviewed.

@@ -105,7 +105,7 @@ func (p *Plugin) told(args []byte) error {
 	}
 	for i, n := 0, p.count(args, "reports"); i < n; i++ {
 		r, _ := p.get(args, "reports."+strconv.Itoa(i))
-		if r == "completed" && st.now != nil && p.ownStock() { // cooked to its end: what it used may be lower now
+		if r == "completed" && st.now != nil { // cooked to its end: what it used may be lower now
 			if _, err := p.used(st.now.foods); err != nil {
 				return err
 			}
@@ -118,84 +118,51 @@ func (p *Plugin) told(args []byte) error {
 	return p.save(st)
 }
 
-// prepare: the recipe the person named (its frame's recipe), from their Mealie when it has it, and what of its foods
-// their Grocy knows and has none of. No Mealie, or no such recipe: the person's word alone (its steps unknown). No
-// Grocy: nothing is lacking that the module could know of.
+// prepare: the recipe the person named (its frame's recipe): a kept one (its id or name), its steps and the foods of
+// its ingredients (staples never), and what of them the person said is out in her own store; what she was never told
+// of is not lacking. No such recipe: the person's word alone, its steps unknown (each NEXT a step of work, never its
+// last: the person says when it is done). Before 0.6.0 the steps came only from the person's Mealie, so a kept
+// recipe was cooked with none (emulator, 2026-12-20: its last step never came, and a second COOK was refused).
 func (p *Plugin) prepare(args []byte) (*cooking, []string, error) {
 	words := p.str(args, "frame.recipe")
 	c := &cooking{recipe: words}
-	var foods []string
-	if p.mealie.on() && words != "" {
-		doc, err := p.ask(p.mealie, "GET", "/api/recipes?page=1&perPage=1&search="+queryEscape(words), nil, p.buf)
-		if err != nil {
-			return nil, nil, err
-		}
-		if slug, ok := p.get(doc, "items.0.slug"); ok && isID(slug) {
-			if doc, err = p.ask(p.mealie, "GET", "/api/recipes/"+slug, nil, p.buf); err != nil {
-				return nil, nil, err
-			}
-			if name, _ := p.get(doc, "name"); name != "" {
-				c.recipe = name
-			}
-			for i, n := 0, min(p.count(doc, "recipeInstructions"), 30); i < n; i++ {
-				text, _ := p.get(doc, "recipeInstructions."+strconv.Itoa(i)+".text")
-				c.steps = append(c.steps, step{words: stepWords(text), minutes: minutesIn(text)})
-			}
-			for i, n := 0, p.count(doc, "recipeIngredient"); i < n; i++ {
-				if f, _ := p.get(doc, "recipeIngredient."+strconv.Itoa(i)+".food.name"); strings.TrimSpace(f) != "" {
-					foods = append(foods, strings.TrimSpace(f))
-				}
-			}
-		}
-	}
-	c.foods = foods
-	if len(foods) == 0 {
+	if words == "" {
 		return c, nil, nil
 	}
-	if !p.grocy.on() { // her own store: what the person said is out is lacking; what she was never told of is not
-		pa, err := p.loadPantry()
-		if err != nil {
-			return nil, nil, err
-		}
-		var missing []string
-		for _, f := range foods {
-			if parseLine(f, p.kitchen.staples).Staple {
-				continue
-			}
-			for _, it := range pa.items {
-				if it.level == "out" && sameFood(it.name, f) {
-					missing = append(missing, f)
-					break
-				}
-			}
-		}
-		return c, missing, nil
-	}
-	products, err := p.products()
+	kept, _, err := p.loadRecipes()
 	if err != nil {
 		return nil, nil, err
 	}
-	known := map[string]bool{}
-	for _, name := range products {
-		known[strings.ToLower(name)] = true
+	i := p.keptOne(kept, words)
+	if i < 0 {
+		return c, nil, nil
 	}
-	doc, err := p.ask(p.grocy, "GET", "/api/stock", nil, p.buf)
+	r := kept[i]
+	c.recipe = r.name
+	for _, text := range r.steps {
+		if len(c.steps) == 30 {
+			break
+		}
+		if strings.TrimSpace(text) != "" {
+			c.steps = append(c.steps, step{words: stepWords(text), minutes: minutesIn(text)})
+		}
+	}
+	for _, l := range r.ingredients {
+		if in := parseLine(l, p.kitchen.staples); !in.Staple && strings.TrimSpace(in.Name) != "" {
+			c.foods = append(c.foods, strings.TrimSpace(in.Name))
+		}
+	}
+	pa, err := p.loadPantry()
 	if err != nil {
 		return nil, nil, err
-	}
-	have := map[string]bool{}
-	for i, n := 0, p.count(doc, ""); i < n; i++ {
-		m := strconv.Itoa(i) + "."
-		name, _ := p.get(doc, m+"product.name")
-		amount, _ := p.get(doc, m+"amount")
-		if a, err := strconv.ParseFloat(strings.TrimSpace(amount), 64); err == nil && a > 0 {
-			have[strings.ToLower(name)] = true
-		}
 	}
 	var missing []string
-	for _, f := range foods { // only what Grocy keeps: a food it does not know of is not said to be lacking
-		if k := strings.ToLower(f); known[k] && !have[k] {
-			missing = append(missing, f)
+	for _, f := range c.foods {
+		for _, it := range pa.items {
+			if it.level == "out" && sameFood(it.name, f) {
+				missing = append(missing, f)
+				break
+			}
 		}
 	}
 	return c, missing, nil

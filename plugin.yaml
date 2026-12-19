@@ -1,8 +1,9 @@
-# nina-kitchen-plugin: shopping and cooking for Nina, from the person's own Mealie (shopping lists, recipes, the
-# week's meals) and Grocy (what is in stock, what runs short, its shopping lists), each at the address and with the API
-# token the person sets on this plugin's card. Built ontology first (nina-narratives methodology/ONTOLOGY-FIRST.md): its
+# nina-kitchen-plugin: shopping and cooking for Nina, kept by her (nothing to host): what is in and what runs low, one
+# shopping list, the recipes the person keeps from a page's address, a kept recipe cooked step by step, a calorie
+# estimate. The person's Mealie and Grocy were taken out in 0.6.0 (the user, 2026-12-20: deprecated in design; recipes
+# by web search, the groceries in a Google Doc's table to come, s-e9fa3bef). Built ontology first (nina-narratives methodology/ONTOLOGY-FIRST.md): its
 # answers are in the terms of her provisioning field (ontology/fields/provisioning.yaml), and its deeds (an entry on a
-# list, a meal planned) are asked of her rules first (its port, port.llp). It buys and orders nothing. A module in her
+# list, a recipe kept, a note of what is in) are asked of her rules first (its port, port.llp). It buys and orders nothing. A module in her
 # process, so the same on a phone as on a Pi. Its tools are her tasks'. And it brings the kitchen's own rules
 # (domains/kitchen, certified in nina-narratives and pinned: domains/PIN): Nina runs them beside hers, her card
 # home_kitchen (COOK, NEXT, PAUSE, RESUME, STOP) asks her rules first, and this module is their host: what they read
@@ -11,8 +12,8 @@ name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
 targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
-version: 0.5.1
-line: "a home kitchen out of the box: what is in and what runs low, one shopping list, a calorie estimate; the person's own Mealie and Grocy if they have them"
+version: 0.6.0
+line: "a home kitchen out of the box: what is in and what runs low, one shopping list, recipes kept from a page and cooked step by step, a calorie estimate; nothing to host"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
   mcp: true                     # Nina serves MCP for it from these tools
@@ -20,26 +21,26 @@ module:                         # a WASM module in Nina's own process, on her co
   tools:
     - name: kitchen_lists
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "The person's shopping lists: their own Mealie's and Grocy's (mealie:… or grocy:…), or, with neither, the kitchen's own one (own:shopping); each with its id for the other tools and its name."
+      description: "The person's shopping list, the kitchen's own one (own:shopping), with its id for the other tools and its name."
       input_schema: {type: object, properties: {}}
     - name: kitchen_items
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "What is on one shopping list: each item's id, its name, quantity and unit, a note, whether it is checked off, and how many recipes asked for it."
       input_schema: {type: object, properties: {list: {type: string, description: "a list's id from kitchen_lists"}}, required: [list]}
     - name: kitchen_add
-      description: "Put something on a shopping list (only what the person asked for, or agreed to). On a Grocy list, a product Grocy knows by that name is added as that product."
+      description: "Put something on the shopping list (only what the person asked for, or agreed to); a count said in the name is its quantity (\"two lemons\": lemons, 2)."
       input_schema: {type: object, properties: {list: {type: string, description: "a list's id"}, name: {type: string, description: "what, in the person's words"}, quantity: {type: number, description: "how many (1)"}, note: {type: string}}, required: [list, name]}
     - name: kitchen_remove
       description: "Check an item off a shopping list (bought, or no longer wanted): it stays on the list, checked."
       input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from kitchen_items"}}, required: [list, item]}
     - name: kitchen_recipes
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "The person's recipes by words (a dish, an ingredient, a cuisine; none: all): their Mealie's (id, slug, name, a description, time, servings), or, with no Mealie, the ones kept here (id, name, minutes, the page's link)."
+      description: "The recipes the person kept, by words (a dish, an ingredient, a cuisine; none: all): id, name, minutes, the page's link. None kept yet: find one with a web search for recipe pages, read one with kitchen_page, keep it with kitchen_keep when the person wants it."
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
     - name: kitchen_recipe
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "One recipe whole: its ingredients as written, its steps, servings, time and where it came from. With no Mealie, a kept one, with what of it the person said is out (missing; staples never) and a calorie estimate."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its slug (Mealie) or its id or name (kept here) from kitchen_recipes"}}, required: [recipe]}
+      description: "One kept recipe whole: its ingredients as written, its steps, servings, time and where it came from, what of it the person said is out (missing; staples never) and a calorie estimate."
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its id or name from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_page
       description: "A recipe from a page's address (typed by the person, never spoken): the page's own recipe (schema.org), held to keep. A page with no recipe on it is refused: say so."
       input_schema: {type: object, properties: {url: {type: string, description: "the page's address, http(s)"}}, required: [url]}
@@ -50,18 +51,11 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "Forget a kept recipe, when the person asks."
       input_schema: {type: object, properties: {recipe: {type: string, description: "its id or name from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_recipe_to_list
-      description: "Put a recipe's ingredients on a Mealie shopping list (only when the person asked for it)."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its id from kitchen_recipes"}, list: {type: string, description: "a Mealie list's id"}}, required: [recipe, list]}
-    - name: kitchen_week
-      read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "The meals planned in the person's Mealie: for each day from a date (today) over some days (7), the meal (breakfast, lunch, dinner…), its recipe or title, and its name (the recipe's, else the title)."
-      input_schema: {type: object, properties: {from: {type: string, description: "a day as 2026-12-10"}, days: {type: integer}}}
-    - name: kitchen_plan
-      description: "Plan a meal in the person's Mealie: a recipe, or a meal in words, on a day (it adds to that day's plan; only what the person asked for)."
-      input_schema: {type: object, properties: {date: {type: string, description: "the day, 2026-12-10"}, meal: {type: string, enum: [breakfast, lunch, dinner, side, snack, drink, dessert]}, recipe: {type: string, description: "a recipe's id from kitchen_recipes"}, title: {type: string, description: "instead: the meal in words"}}, required: [date]}
+      description: "Put a kept recipe's ingredients on the shopping list (only when the person asked for it): each by its food, staples never, one already on it not twice."
+      input_schema: {type: object, properties: {recipe: {type: string, description: "a kept recipe's id or name from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_stock
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "What is in the kitchen: each thing's level (plenty, some, low, out), count, where it is kept and until when it is good, as the person said them (or, with Grocy set, Grocy's stock and amounts); what runs short; what is due within three days. may_be: her own observation after cooking, not the person's word. Words narrow it to things named so."
+      description: "What is in the kitchen: each thing's level (plenty, some, low, out), count, where it is kept and until when it is good, as the person said them; what runs short; what is due within three days. may_be: her own observation after cooking, not the person's word. Words narrow it to things named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a thing's name, or part of it (none: all)"}}}
     - name: kitchen_note
       description: "The person's report of what is in their kitchen (\"we're out of eggs\", \"the milk is low\", \"six eggs\", \"the chicken is good until Friday\"): its level in a home's words, or how many, where it is kept, until when it is good. Only what they said; never a guess. It puts nothing on the shopping list."
@@ -77,11 +71,7 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "What the kitchen's rules did with an act (done, refused, advanced, its reports): the cooking's step follows it. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, cmd: {type: string}, done: {type: boolean}, refused: {type: boolean}, advanced: {type: boolean}, reports: {type: array, items: {type: string}}}, required: [verb, cmd]}
 web: web/cards.json             # her screens' Kitchen card (nina-live docs/design/plugin-cards.md)
-config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)
+config:                         # her Settings' card for this plugin (each may be left empty: its default)
   - {key: household, label: "How many eat at home", kind: text, help: "recipes are scaled and estimated for them; empty: 2"}
   - {key: staples, label: "Always in the house", kind: text, help: "never put on the list, never missing from a recipe; empty: salt, pepper, oil, water, sugar"}
   - {key: stores, label: "Where food is kept", kind: text, help: "empty: fridge, freezer, cupboard"}
-  - {key: mealie_url, label: "Mealie's address", kind: url, help: "where your Mealie answers, e.g. http://mealie.example:9000; empty: no Mealie"}
-  - {key: mealie_token, label: "Mealie's API token", kind: secret, help: "Mealie: your profile, API Tokens, Generate"}
-  - {key: grocy_url, label: "Grocy's address", kind: url, help: "where your Grocy answers, e.g. http://grocy.example; empty: no Grocy"}
-  - {key: grocy_key, label: "Grocy's API key", kind: secret, help: "Grocy: the wrench menu, Manage API keys, Add"}

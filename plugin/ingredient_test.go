@@ -26,6 +26,8 @@ func TestAnIngredientLineIsReadUnderneath(t *testing.T) {
 		{"1 red bell pepper", "red bell pepper", "", 1, 150, false},
 		{"freshly ground black pepper", "freshly ground black pepper", "", 0, 0, true},
 		{"a handful of something wild", "something wild", "handful", 1, 30, false},
+		{"1 jar tomato sauce", "tomato sauce", "jar", 1, 400, false},
+		{"2 jars of honey", "honey", "jar", 2, 800, false},
 	} {
 		in := parseLine(c.line, testStaples)
 		if in.Text != c.line || in.Name != c.name || in.Unit != c.unit || math.Abs(in.Quantity-c.q) > 1e-9 ||

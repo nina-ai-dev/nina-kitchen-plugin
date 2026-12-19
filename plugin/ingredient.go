@@ -36,13 +36,14 @@ var unitNames = map[string]string{
 	"handful": "handful", "handfuls": "handful",
 	"slice": "slice", "slices": "slice",
 	"can": "can", "cans": "can", "tin": "can", "tins": "can",
+	"jar": "jar", "jars": "jar", // "1 jar tomato sauce": tomato sauce (emulator, 2026-12-20: "jar tomato sauce" was said lacking)
 	"bunch": "bunch", "bunches": "bunch",
 	"stick": "stick", "sticks": "stick",
 	"piece": "", "pieces": "", "pcs": "", "pc": "",
 }
 
 var gramsPer = map[string]float64{"g": 1, "kg": 1000, "mg": 0.001, "oz": 28.35, "lb": 453.6,
-	"clove": 5, "pinch": 0.4, "handful": 30, "slice": 30, "can": 400, "bunch": 100, "stick": 113}
+	"clove": 5, "pinch": 0.4, "handful": 30, "slice": 30, "can": 400, "jar": 400, "bunch": 100, "stick": 113}
 
 var mlPer = map[string]float64{"ml": 1, "l": 1000, "dl": 100, "cl": 10, "tsp": 5, "tbsp": 15, "cup": 240}
 

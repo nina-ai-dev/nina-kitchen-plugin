@@ -24,9 +24,9 @@ func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
 	switch path {
 	case "/ui/state":
 	case "/ui/add":
-		err = p.ownOnly(func() error { return p.ownAdd(body) })
+		err = p.ownAdd(body)
 	case "/ui/tick":
-		err = p.ownOnly(func() error { return p.ownRemove(body) })
+		err = p.ownRemove(body)
 	case "/ui/note":
 		err = p.note(body)
 	default:
@@ -43,47 +43,19 @@ func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
 	return 200, st
 }
 
-func (p *Plugin) ownOnly(f func() error) error {
-	if !p.ownLists() {
-		return errNotOwnList
-	}
-	return f()
-}
-
-type uiError string
-
-func (e uiError) Error() string { return string(e) }
-
-const errNotOwnList = uiError("the shopping list is the person's Mealie's or Grocy's: change it there")
-
 // cardState: what its card shows, whole.
 func (p *Plugin) cardState() ([]byte, error) {
 	o := []byte(`{"stock":`)
-	if p.ownStock() {
-		if err := p.ownStockRead(nil); err != nil {
-			return nil, err
-		}
-		o = append(o, p.out...)
-	} else {
-		o = append(o, "null"...)
+	if err := p.ownStockRead(nil); err != nil {
+		return nil, err
 	}
+	o = append(o, p.out...)
 	o = append(o, `,"list":`...)
-	if p.ownLists() {
-		if err := p.ownItems(); err != nil {
-			return nil, err
-		}
-		o = append(o, p.out...)
-	} else {
-		o = append(o, "null"...)
+	if err := p.ownItems(); err != nil {
+		return nil, err
 	}
-	var where []string
-	if p.mealie.on() {
-		where = append(where, "Mealie")
-	}
-	if p.grocy.on() {
-		where = append(where, "Grocy")
-	}
-	o = appendStr(append(o, `,"lists":`...), strings.Join(where, " and "))
+	o = append(o, p.out...)
+	o = append(o, `,"lists":""`...) // the person's own lists elsewhere: none since 0.6.0 (its card shows its own)
 	o = appendStr(append(o, `,"stores":`...), strings.Join(p.kitchen.stores, ", "))
 	p.out = p.out[:0]
 	return append(o, '}'), nil

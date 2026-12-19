@@ -9,7 +9,6 @@ import (
 // Recipes found, not typed (docs/design/KITCHEN.md 2, s-e9fa3bef): a recipe page by its address, read from the page's
 // own schema.org Recipe (its JSON-LD), and the ones the person keeps, in its data folder (recipes.json). A page with no
 // such recipe is refused in words; reading one without it is her extract facility's (step 2c), not guesswork here.
-// With Mealie set, the recipes are Mealie's and nothing is kept here.
 
 const (
 	recipesFile = "recipes.json"
@@ -292,9 +291,6 @@ func (p *Plugin) recipeJSON(o []byte, r recipe, _ bool) []byte {
 
 // keep: kitchen_keep {}: the recipe last read from a page, kept (a recipe already kept by its link: kept once).
 func (p *Plugin) keep(args []byte) error {
-	if p.mealie.on() {
-		return errors.New("the person's recipes are kept in their Mealie: import it there by its address")
-	}
 	kept, last, err := p.loadRecipes()
 	if err != nil {
 		return err
@@ -364,7 +360,7 @@ func (p *Plugin) keptOne(kept []recipe, w string) int {
 	return -1
 }
 
-// ownRecipes: kitchen_recipes with no Mealie: the kept ones, by words.
+// ownRecipes: kitchen_recipes: the kept ones, by words.
 func (p *Plugin) ownRecipes(args []byte) error {
 	kept, _, err := p.loadRecipes()
 	if err != nil {
@@ -393,7 +389,7 @@ func (p *Plugin) ownRecipes(args []byte) error {
 	return nil
 }
 
-// ownRecipe: kitchen_recipe with no Mealie: a kept recipe whole (its id or name), with what of it is out in her store
+// ownRecipe: kitchen_recipe: a kept recipe whole (its id or name), with what of it is out in her store
 // (staples never) and a calorie estimate for the household.
 func (p *Plugin) ownRecipe(args []byte) error {
 	kept, _, err := p.loadRecipes()

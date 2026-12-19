@@ -21,22 +21,31 @@ import (
 // The kitchen's rules ask this module what they read (kitchen_readings) and tell it what they did (kitchen_told).
 // Each of the package's own simulations (domains/kitchen/sim/*.repl, its certified traces) is replayed against the
 // module: before each act of COOK or NEXT, the readings the trace asserts are exactly the module's answer, from a
-// recipe in Mealie and the stock in Grocy (testdata); after each act the module is told what the kitchen's rules do
-// with it (kitchen.llp, as the runtime's link tells it); at the end, a cooking is under way in the module exactly when
-// the trace's state (its .out) has one.
+// recipe the person kept from a page (testdata's pages) and what they said is out in her own store; after each act
+// the module is told what the kitchen's rules do with it (kitchen.llp, as the runtime's link tells it); at the end, a
+// cooking is under way in the module exactly when the trace's state (its .out) has one.
 
-func cookingService(stock string) *service {
-	s := &service{routes: [][3]string{
-		{"GET", "mealie.test/api/recipes?page=1&perPage=1&search=pasta", "kitchen-recipes-pasta.json"},
-		{"GET", "mealie.test/api/recipes?page=1&perPage=1&search=eggs", "kitchen-recipes-eggs.json"},
-		{"GET", "mealie.test/api/recipes?page=1&perPage=1&search=toast", "kitchen-recipes-toast.json"},
-		{"GET", "mealie.test/api/recipes/tomato-pasta", "kitchen-recipe-pasta.json"},
-		{"GET", "mealie.test/api/recipes/soft-eggs", "kitchen-recipe-eggs.json"},
-		{"GET", "mealie.test/api/recipes/toast", "kitchen-recipe-toast.json"},
-		{"GET", "grocy.test/api/objects/products", "kitchen-grocy-products.json"},
-		{"GET", "grocy.test/api/stock", stock},
+func cookingPages() *service {
+	return &service{routes: [][3]string{
+		{"GET", "pages.test/tomato-pasta", "page-tomato-pasta.html"},
+		{"GET", "pages.test/soft-eggs", "page-soft-eggs.html"},
+		{"GET", "pages.test/toast", "page-toast.html"},
 	}}
-	return s
+}
+
+// kitchenWith: the module with the three recipes kept from their pages, and, short, tomato sauce said to be out.
+func kitchenWith(t *testing.T, short bool) (*wasmplug.Plugin, string, *service) {
+	t.Helper()
+	s := cookingPages()
+	p, data, _ := loadIn(t, s, "")
+	for _, page := range []string{"tomato-pasta", "soft-eggs", "toast"} {
+		call(t, p, "kitchen_page", `{"url": "https://pages.test/`+page+`"}`)
+		call(t, p, "kitchen_keep", `{}`)
+	}
+	if short {
+		call(t, p, "kitchen_note", `{"name": "tomato sauce", "level": "out"}`)
+	}
+	return p, data, s
 }
 
 func loadIn(t *testing.T, out *service, cfg string) (*wasmplug.Plugin, string, *bytes.Buffer) {
@@ -137,23 +146,24 @@ var verbOf = map[string]string{"start": "COOK", "next": "NEXT", "pause": "PAUSE"
 
 func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 	for _, c := range []struct {
-		sim, recipe, stock string
-		acts               []act // what the rules do with each of the trace's commands, in order
+		sim, recipe string
+		short       bool
+		acts        []act // what the rules do with each of the trace's commands, in order
 		words              string
 	}{
-		{"01-a-recipe-from-start-to-its-wait", "eggs", "kitchen-grocy-stock.json",
+		{"01-a-recipe-from-start-to-its-wait", "eggs", false,
 			[]act{{done: true, advanced: true}, {done: true, reports: []string{"wait_begun"}}}, "simmer the eggs for 6 minutes"},
-		{"02-something-is-missing", "pasta", "kitchen-grocy-stock-short.json",
+		{"02-something-is-missing", "pasta", true,
 			[]act{{refused: true, reports: []string{"lacking"}}}, ""},
-		{"03-stopped-half-way", "pasta", "kitchen-grocy-stock.json",
+		{"03-stopped-half-way", "pasta", false,
 			[]act{{done: true, advanced: true}, {done: true, reports: []string{"failed"}}}, ""},
-		{"04-paused-and-taken-up-again", "pasta", "kitchen-grocy-stock.json",
+		{"04-paused-and-taken-up-again", "pasta", false,
 			[]act{{done: true, advanced: true}, {done: true}, {refused: true}, {done: true}}, ""},
-		{"05-the-wait-is-over", "eggs", "kitchen-grocy-stock.json",
+		{"05-the-wait-is-over", "eggs", false,
 			[]act{{done: true, advanced: true}, {done: true, reports: []string{"wait_begun"}}, {done: true, advanced: true}}, ""},
-		{"06-the-last-step", "toast", "kitchen-grocy-stock.json",
+		{"06-the-last-step", "toast", false,
 			[]act{{done: true, advanced: true}, {done: true, reports: []string{"completed"}}}, ""},
-		{"07-nothing-is-under-way", "", "kitchen-grocy-stock.json",
+		{"07-nothing-is-under-way", "", false,
 			[]act{{refused: true}, {refused: true}, {refused: true}, {refused: true}}, ""},
 	} {
 		t.Run(c.sim, func(t *testing.T) {
@@ -161,7 +171,7 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 			if len(steps) != len(c.acts) {
 				t.Fatalf("the trace has %d commands, the test %d", len(steps), len(c.acts))
 			}
-			p, data, _ := loadIn(t, cookingService(c.stock), config)
+			p, data, _ := kitchenWith(t, c.short)
 			for i, s := range steps {
 				verb := verbOf[s.cmd]
 				if verb == "COOK" || verb == "NEXT" {
@@ -178,8 +188,8 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 							t.Errorf("the wait's values: %v", a.Values)
 						}
 					}
-					if verb == "COOK" && got[0] == "lacking_some" && a.Values["item"] != "Tomato sauce" {
-						t.Errorf("what is lacking: %v (salt, which Grocy does not keep, is not said to be)", a.Values)
+					if verb == "COOK" && got[0] == "lacking_some" && a.Values["item"] != "tomato sauce" {
+						t.Errorf("what is lacking: %v (spaghetti, never said to be out, and salt, a staple, are not)", a.Values)
 					}
 				}
 				tell(t, p, verb, s.cmd, c.acts[i])
@@ -200,7 +210,7 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 // The step moves only by what the rules decided: asked NEXT and refused, the step stays; told advanced, it moves on.
 // CONTROLS: a COOK whose rules refused it leaves what is under way as it was; a verb with no readings is refused.
 func TestTheStepFollowsTheRulesNotTheQuestions(t *testing.T) {
-	p, _, _ := loadIn(t, cookingService("kitchen-grocy-stock.json"), config)
+	p, _, _ := kitchenWith(t, false)
 	readings(t, p, "COOK", "pasta")
 	tell(t, p, "COOK", "start", act{done: true, advanced: true})
 	for i := 0; i < 3; i++ { // asked three times, refused each time (set aside)
@@ -227,29 +237,36 @@ func TestTheStepFollowsTheRulesNotTheQuestions(t *testing.T) {
 	}
 }
 
-// Without Mealie the person's word is enough (its steps unknown: each a step of work); without Grocy nothing is
-// lacking. Nothing is asked of a service that is not set up.
-func TestThePersonsWordWithoutTheServices(t *testing.T) {
-	s := cookingService("kitchen-grocy-stock-short.json")
+// A recipe never kept: the person's word is enough (its steps unknown: each a step of work, never its last), and
+// nothing is fetched. CONTROL: the same words with the recipe kept give its steps (a wait read from its words), and
+// one kept recipe cooked to its last step ends, so a second COOK is laid out again (emulator, 2026-12-20: with no
+// steps the last never came, and the second was refused as already under way).
+func TestThePersonsWordAndAKeptRecipe(t *testing.T) {
+	s := cookingPages()
 	p, _, _ := loadIn(t, s, "")
 	if a := readings(t, p, "COOK", "pasta"); !slices.Equal(slices.Sorted(slices.Values(a.Atoms)), []string{"laid_out", "supplies"}) {
-		t.Fatalf("no services: %+v", a)
+		t.Fatalf("not kept: %+v", a)
 	}
 	tell(t, p, "COOK", "start", act{done: true, advanced: true})
-	if a := readings(t, p, "NEXT", ""); !slices.Equal(a.Atoms, []string{"step_is(work)"}) || len(a.Values) != 0 {
-		t.Fatalf("its steps unknown: %+v", a)
+	for i := 0; i < 3; i++ {
+		if a := readings(t, p, "NEXT", ""); !slices.Equal(a.Atoms, []string{"step_is(work)"}) || len(a.Values) != 0 {
+			t.Fatalf("its steps unknown: %+v", a)
+		}
+		tell(t, p, "NEXT", "next", act{done: true, advanced: true})
 	}
 	if len(s.reqs) != 0 {
 		t.Fatalf("asked: %v", s.reqs)
 	}
-	p, _, _ = loadIn(t, s, `{"mealie_url": "http://mealie.test/", "mealie_token": "`+mealieToken+`"}`)
-	if a := readings(t, p, "COOK", "pasta"); !slices.Contains(a.Atoms, "laid_out") {
-		t.Fatalf("Mealie only: %+v", a)
-	}
-	for _, r := range s.reqs {
-		if strings.Contains(r, "grocy") {
-			t.Errorf("Grocy asked: %s", r)
+	p, _, _ = kitchenWith(t, false) // CONTROL: kept
+	for round := 1; round <= 2; round++ {
+		if a := readings(t, p, "COOK", "toast"); !slices.Contains(a.Atoms, "laid_out") {
+			t.Fatalf("round %d: COOK: %+v", round, a)
 		}
+		tell(t, p, "COOK", "start", act{done: true, advanced: true})
+		if a := readings(t, p, "NEXT", ""); !slices.Equal(a.Atoms, []string{"step_is(last)"}) || a.Values["step"] != "toast the bread until golden" {
+			t.Fatalf("round %d: its one step is its last: %+v", round, a)
+		}
+		tell(t, p, "NEXT", "next", act{done: true, reports: []string{"completed"}})
 	}
 }
 
@@ -288,7 +305,7 @@ func TestThePackageIsThePinnedOne(t *testing.T) {
 }
 
 // Nina reads the stock as host.yaml's stock: says (nina-live core/stock.go): its read tool, called with nothing,
-// and the list named short, each item a product's name. CONTROL: not set up, the tool fails (the stock not known).
+// and the list named short, each item a product's name. CONTROL: nothing said of what is in, short is empty.
 func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
 	b, err := os.ReadFile("../host.yaml")
 	if err != nil {
@@ -299,62 +316,40 @@ func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
 		t.Fatal("host.yaml has no stock: food entry")
 	}
 	tool, field := string(m[1]), string(m[2])
-	p, _ := load(t, invented(), config)
-	out, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`))
-	if err != nil {
-		t.Fatal(err)
+	shortOf := func(p *wasmplug.Plugin) string {
+		out, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var a map[string]json.RawMessage
+		json.Unmarshal(out, &a)
+		return string(a[field])
 	}
-	var a map[string]json.RawMessage
-	json.Unmarshal(out, &a)
+	p, _, _ := loadIn(t, cookingPages(), "")
+	if got := shortOf(p); got != "[]" { // CONTROL
+		t.Errorf("CONTROL: nothing said: %s", got)
+	}
+	call(t, p, "kitchen_note", `{"name": "milk", "level": "low"}`)
 	var short []struct {
 		Product string `json:"product"`
 	}
-	if err := json.Unmarshal(a[field], &short); err != nil || len(short) != 1 || short[0].Product != "Milk" {
-		t.Fatalf("%s's %s: %s (%v)", tool, field, a[field], err)
-	}
-	// CONTROL: no Grocy: her own store answers the same field, and nothing of Grocy's is in it
-	p, _ = load(t, invented(), "")
-	out, err = p.Tool(context.Background(), []byte(tool), []byte(`{}`))
-	a = nil
-	json.Unmarshal(out, &a)
-	if err != nil || string(a[field]) != "[]" {
-		t.Errorf("CONTROL: no Grocy: %s %v", out, err)
+	if err := json.Unmarshal([]byte(shortOf(p)), &short); err != nil || len(short) != 1 || short[0].Product != "milk" {
+		t.Fatalf("%s's %s: %v (%v)", tool, field, short, err)
 	}
 }
 
-// Nina reads what is planned as host.yaml's coming: says (nina-live core/coming.go): its read tool with its args
-// ($today her local day), the list named, each meal's day and name fields. The name is the recipe's, else the entry's
-// title (a note on the plan). CONTROL: not set up, the tool fails (nothing coming).
-func TestWhatIsPlannedIsReadAsItsAdapterSays(t *testing.T) {
+// What is planned (host.yaml's coming:) was Mealie's meal plan: gone with it in 0.6.0, so nothing is coming from the
+// kitchen. CONTROL: its read tool is no tool of its now.
+func TestNothingIsPlannedSinceMealie(t *testing.T) {
 	b, err := os.ReadFile("../host.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := regexp.MustCompile(`(?m)^coming:.*\n\s+cooking: \{read: (\w+), list: (\w+), day: (\w+), title: (\w+), args: \{from: \$today, days: 1\}\}`).FindSubmatch(b)
-	if m == nil {
-		t.Fatal("host.yaml has no coming: cooking entry as nina-live reads it")
+	if regexp.MustCompile(`(?m)^coming:`).Match(b) {
+		t.Error("host.yaml still names a coming: read")
 	}
-	tool, list, day, title := string(m[1]), string(m[2]), string(m[3]), string(m[4])
-	p, _ := load(t, invented(), config)
-	out, err := p.Tool(context.Background(), []byte(tool), []byte(`{"from": "2026-12-10", "days": 1}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var a map[string]json.RawMessage
-	json.Unmarshal(out, &a)
-	var meals []map[string]any
-	if err := json.Unmarshal(a[list], &meals); err != nil || len(meals) != 2 {
-		t.Fatalf("%s's %s: %s (%v)", tool, list, a[list], err)
-	}
-	got := map[string]any{}
-	for _, meal := range meals {
-		got[fmt.Sprint(meal[day])] = meal[title]
-	}
-	if got["2026-12-10"] != "Lemon risotto" || got["2026-12-11"] != "Leftovers" { // a recipe's name; a note's title
-		t.Errorf("the meals' %s by %s: %v", title, day, got)
-	}
-	p, _ = load(t, invented(), "")
-	if _, err := p.Tool(context.Background(), []byte(tool), []byte(`{"from": "2026-12-10", "days": 1}`)); err == nil {
-		t.Error("CONTROL: no Mealie, and an answer")
+	p, _, _ := loadIn(t, cookingPages(), "")
+	if _, err := p.Tool(context.Background(), []byte("kitchen_week"), []byte(`{}`)); err == nil {
+		t.Error("CONTROL: kitchen_week answered")
 	}
 }

@@ -52,9 +52,6 @@ func defaultKitchen() kitchen {
 		stores: []string{"fridge", "freezer", "cupboard"}}
 }
 
-// own: whether her own store keeps what is in (no Grocy), and the lists (neither Mealie nor Grocy).
-func (p *Plugin) ownStock() bool { return !p.grocy.on() }
-func (p *Plugin) ownLists() bool { return !p.mealie.on() && !p.grocy.on() }
 
 func (p *Plugin) loadPantry() (*pantry, error) {
 	pa := &pantry{nextID: 1}
@@ -162,9 +159,6 @@ func short(level string) bool { return level == "low" || level == "out" }
 // ("we're out of eggs", "the chicken is good until Friday"). A level is one of a home's words; a count of 0 is out. A
 // report replaces the last; what was not said of it stays. Her own observation after cooking (used) ends with it.
 func (p *Plugin) note(args []byte) error {
-	if !p.ownStock() {
-		return errors.New("what is in is kept by the person's Grocy: say it there, or take Grocy off the kitchen plugin's card")
-	}
 	name := p.str(args, "name")
 	if name == "" || len(name) > 80 {
 		return errors.New("name: what it is, in the person's words")
@@ -239,7 +233,7 @@ func (p *Plugin) note(args []byte) error {
 	return nil
 }
 
-// ownStock: kitchen_stock from her own store, in Grocy's shape: {"stock": [{product, level, count, store,
+// ownStockRead: kitchen_stock from her own store: {"stock": [{product, level, count, store,
 // good_until, may_be}], "short": [{product, level}], "due": [{product, good_until}], "source"}. may_be: her own
 // observation after cooking, not the person's word.
 func (p *Plugin) ownStockRead(args []byte) error {
@@ -377,7 +371,7 @@ func contains(l []string, s string) bool {
 	return false
 }
 
-// ── its own shopping list (when neither Mealie nor Grocy keeps one) ──
+// ── its own shopping list ──
 
 func (p *Plugin) ownItems() error {
 	pa, err := p.loadPantry()

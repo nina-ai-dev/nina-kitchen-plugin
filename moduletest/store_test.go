@@ -17,7 +17,7 @@ func ownIn(t *testing.T, data, cfg string) *wasmplug.Plugin {
 	if cfg != "" {
 		os.WriteFile(filepath.Join(data, "config"), []byte(cfg), 0o600)
 	}
-	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: data, Out: invented(), Tick: -1})
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: data, Out: &service{}, Tick: -1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func ownIn(t *testing.T, data, cfg string) *wasmplug.Plugin {
 
 // A home with nothing set (KITCHEN.md scene 1): "we're out of eggs and the milk is low" is noted in her own store,
 // kept across a restart; what runs short is both, what is in is all. A count of 0 is out. CONTROLS: a level that is
-// none of a home's words, and a report of nothing, are refused and change nothing; a store with Grocy is Grocy's.
+// none of a home's words, and a report of nothing, are refused and change nothing; old settings change nothing.
 func TestHerOwnStoreKeepsWhatIsIn(t *testing.T) {
 	data := t.TempDir()
 	p := ownIn(t, data, "")
@@ -55,16 +55,15 @@ func TestHerOwnStoreKeepsWhatIsIn(t *testing.T) {
 	if got := js(call(t, p, "kitchen_stock", `{"words": "egg"}`)["stock"]); got != `[{"count":0,"level":"out","product":"eggs","store":"fridge"}]` {
 		t.Fatalf("narrowed: %s", got)
 	}
-	// CONTROL: with Grocy, what is in is Grocy's: a report is not kept beside it
-	g := ownIn(t, t.TempDir(), config)
-	if _, err := g.Tool(context.Background(), []byte("kitchen_note"), []byte(`{"name": "eggs", "level": "out"}`)); err == nil || !strings.Contains(err.Error(), "Grocy") {
-		t.Errorf("CONTROL: noted beside Grocy: %v", err)
+	// CONTROL: a card filled in before 0.6.0 (Grocy's address and key): still her own store, the report kept
+	g := ownIn(t, t.TempDir(), oldSettings)
+	if _, err := g.Tool(context.Background(), []byte("kitchen_note"), []byte(`{"name": "eggs", "level": "out"}`)); err != nil {
+		t.Errorf("CONTROL: not noted with old settings: %v", err)
 	}
 }
 
 // Its own shopping list, one (scene 2), and bought (scene 8): milk checked off is in again, no longer short; the same
-// thing is not put on twice. CONTROLS: an item that is not on it is refused; with Mealie set, the lists are Mealie's
-// and its own is not offered.
+// thing is not put on twice. CONTROLS: an item that is not on it is refused; old settings (Mealie's) change nothing.
 func TestItsOwnListAndBought(t *testing.T) {
 	data := t.TempDir()
 	p := ownIn(t, data, "")
@@ -89,10 +88,10 @@ func TestItsOwnListAndBought(t *testing.T) {
 	if _, err := p.Tool(context.Background(), []byte("kitchen_remove"), []byte(`{"list": "own:shopping", "item": "3"}`)); err == nil {
 		t.Error("CONTROL: checked off twice")
 	}
-	// CONTROL: Mealie's lists, not its own beside them
-	m := ownIn(t, t.TempDir(), config)
-	if got := js(call(t, m, "kitchen_lists", `{}`)["lists"]); strings.Contains(got, "own:shopping") || !strings.Contains(got, "mealie:") {
-		t.Fatalf("CONTROL: lists with Mealie: %s", got)
+	// CONTROL: a card filled in before 0.6.0 (Mealie's address and token): its own list, nothing of Mealie's
+	m := ownIn(t, t.TempDir(), oldSettings)
+	if got := js(call(t, m, "kitchen_lists", `{}`)["lists"]); !strings.Contains(got, "own:shopping") || strings.Contains(got, "mealie") {
+		t.Fatalf("CONTROL: lists with old settings: %s", got)
 	}
 }
 
@@ -126,15 +125,14 @@ func TestACalorieEstimateSaysItsBasis(t *testing.T) {
 	}
 }
 
-// Cooking from her own store (no Grocy; the recipe Mealie's): what the person said is out is lacking (the rules
+// Cooking from her own store (a recipe kept from a page): what the person said is out is lacking (the rules
 // refuse it and say so); in again, it is laid out; cooked to its end, what it used is lowered one level, her
 // observation ("may be"), never the person's word. CONTROLS: a food she was never told of is not lacking; a cooking
 // stopped (failed) lowers nothing.
 func TestCookingFromHerOwnStore(t *testing.T) {
-	mealieOnly := `{"mealie_url": "http://mealie.test/", "mealie_token": "` + mealieToken + `"}`
-	p, _, _ := loadIn(t, cookingService(""), mealieOnly)
+	p, _, _ := kitchenWith(t, false)
 	call(t, p, "kitchen_note", `{"name": "eggs", "level": "out"}`)
-	if a := readings(t, p, "COOK", "eggs"); a.Atoms[0] != "lacking_some" || a.Values["item"] != "Eggs" {
+	if a := readings(t, p, "COOK", "eggs"); a.Atoms[0] != "lacking_some" || a.Values["item"] != "eggs" {
 		t.Fatalf("eggs out: %+v", a)
 	}
 	if a := readings(t, p, "COOK", "pasta"); a.Atoms[0] != "laid_out" { // CONTROL: nothing of it was said to be out
@@ -162,10 +160,10 @@ func TestCookingFromHerOwnStore(t *testing.T) {
 
 // Its card's routes: its state (what is in, its own list), an item added and ticked off by a tap, a level set; each
 // answer its state, and the same state told to her screens. A deed of her voice's tells it too. CONTROLS: a GET, an
-// unknown route, and an add when the list is Mealie's are refused.
+// and an unknown route are refused; a card filled in before 0.6.0 changes nothing.
 func TestItsCardsRoutes(t *testing.T) {
 	var told []string
-	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: t.TempDir(), Out: invented(), Tick: -1,
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: t.TempDir(), Out: &service{}, Tick: -1,
 		Tell: func(action string, arg []byte) error { told = append(told, action+" "+string(arg)); return nil }})
 	if err != nil {
 		t.Fatal(err)
@@ -208,9 +206,9 @@ func TestItsCardsRoutes(t *testing.T) {
 			t.Errorf("CONTROL: %v: %d", bad, st)
 		}
 	}
-	m := ownIn(t, t.TempDir(), config)
-	if st, _, _ := m.UI(context.Background(), []byte("POST"), []byte("/ui/add"), []byte(`{"name": "milk"}`)); st != 400 {
-		t.Errorf("CONTROL: added beside Mealie's list: %d", st)
+	m := ownIn(t, t.TempDir(), oldSettings) // CONTROL: a card filled in before 0.6.0: its own list still takes a tap
+	if st, _, _ := m.UI(context.Background(), []byte("POST"), []byte("/ui/add"), []byte(`{"name": "milk"}`)); st != 200 {
+		t.Errorf("CONTROL: a tap's add with old settings: %d", st)
 	}
 }
 
@@ -257,5 +255,27 @@ func TestARecipePageReadAndKept(t *testing.T) {
 	n := len(s.reqs)
 	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "file:///etc/passwd"}`)); err == nil || len(s.reqs) != n {
 		t.Errorf("CONTROL: not an http address: %v, %v", err, s.reqs[n:])
+	}
+}
+
+// A kept recipe's ingredients on its own list (0.6.0: on Mealie's before), each by its food, for the recipe.
+// CONTROLS: salt, a staple, is never put on; one already on the list and not bought is not put on twice; a recipe
+// never kept is refused and nothing is added.
+func TestARecipesIngredientsOnItsOwnList(t *testing.T) {
+	p, _, _ := kitchenWith(t, false)
+	call(t, p, "kitchen_add", `{"list": "own:shopping", "name": "spaghetti"}`)
+	a := call(t, p, "kitchen_recipe_to_list", `{"recipe": "pasta"}`)
+	if a["done"] != "added tomato sauce, basil to the shopping list, for Tomato pasta (spaghetti already on it)" {
+		t.Fatalf("done: %v", a["done"])
+	}
+	var names []string
+	for _, it := range call(t, p, "kitchen_items", `{"list": "own:shopping"}`)["items"].([]any) {
+		names = append(names, it.(map[string]any)["name"].(string))
+	}
+	if strings.Join(names, "|") != "spaghetti|tomato sauce|basil" {
+		t.Fatalf("the list: %v (CONTROLS: salt never, spaghetti once)", names)
+	}
+	if _, err := p.Tool(context.Background(), []byte("kitchen_recipe_to_list"), []byte(`{"recipe": "goulash"}`)); err == nil {
+		t.Error("CONTROL: a recipe never kept")
 	}
 }
