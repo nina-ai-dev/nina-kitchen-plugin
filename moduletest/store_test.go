@@ -1,0 +1,114 @@
+package moduletest
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/nina-ai-dev/nina-live/wasmplug"
+)
+
+// loadIn: the module on a data folder of the test's (to read its store back, and to load it again on the same).
+func ownIn(t *testing.T, data, cfg string) *wasmplug.Plugin {
+	t.Helper()
+	if cfg != "" {
+		os.WriteFile(filepath.Join(data, "config"), []byte(cfg), 0o600)
+	}
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "kitchen", Data: data, Out: invented(), Tick: -1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { p.Close(context.Background()) })
+	return p
+}
+
+// A home with nothing set (KITCHEN.md scene 1): "we're out of eggs and the milk is low" is noted in her own store,
+// kept across a restart; what runs short is both, what is in is all. A count of 0 is out. CONTROLS: a level that is
+// none of a home's words, and a report of nothing, are refused and change nothing; a store with Grocy is Grocy's.
+func TestHerOwnStoreKeepsWhatIsIn(t *testing.T) {
+	data := t.TempDir()
+	p := ownIn(t, data, "")
+	a := call(t, p, "kitchen_note", `{"name": "eggs", "count": 0, "store": "fridge"}`)
+	if a["noted"] != "eggs" || a["level"] != "out" || a["short"] != true {
+		t.Fatalf("eggs: %s", js(a))
+	}
+	call(t, p, "kitchen_note", `{"name": "Milk", "level": "low", "store": "fridge"}`)
+	call(t, p, "kitchen_note", `{"name": "rice", "level": "plenty", "store": "cupboard"}`)
+	call(t, p, "kitchen_note", `{"name": "chicken", "level": "some", "good_until": "2026-12-20"}`)
+	for _, bad := range []string{`{"name": "flour", "level": "a lot"}`, `{"name": "flour"}`, `{"level": "low"}`, `{"name": "x", "good_until": "Friday"}`} {
+		if _, err := p.Tool(context.Background(), []byte("kitchen_note"), []byte(bad)); err == nil {
+			t.Errorf("CONTROL: %s taken", bad)
+		}
+	}
+	p = ownIn(t, data, "") // a restart: kept
+	a = call(t, p, "kitchen_stock", `{}`)
+	if got := js(a["short"]); got != `[{"level":"out","product":"eggs"},{"level":"low","product":"milk"}]` {
+		t.Fatalf("short: %s", got)
+	}
+	if got := js(a["stock"]); !strings.Contains(got, `{"count":0,"level":"out","product":"eggs","store":"fridge"}`) ||
+		!strings.Contains(got, `"product":"rice"`) || strings.Contains(got, "flour") {
+		t.Fatalf("stock: %s", got)
+	}
+	if got := js(call(t, p, "kitchen_stock", `{"words": "egg"}`)["stock"]); got != `[{"count":0,"level":"out","product":"eggs","store":"fridge"}]` {
+		t.Fatalf("narrowed: %s", got)
+	}
+	// CONTROL: with Grocy, what is in is Grocy's: a report is not kept beside it
+	g := ownIn(t, t.TempDir(), config)
+	if _, err := g.Tool(context.Background(), []byte("kitchen_note"), []byte(`{"name": "eggs", "level": "out"}`)); err == nil || !strings.Contains(err.Error(), "Grocy") {
+		t.Errorf("CONTROL: noted beside Grocy: %v", err)
+	}
+}
+
+// Its own shopping list, one (scene 2), and bought (scene 8): milk checked off is in again, no longer short; the same
+// thing is not put on twice. CONTROLS: an item that is not on it is refused; with Mealie set, the lists are Mealie's
+// and its own is not offered.
+func TestItsOwnListAndBought(t *testing.T) {
+	data := t.TempDir()
+	p := ownIn(t, data, "")
+	if got := js(call(t, p, "kitchen_lists", `{}`)["lists"]); got != `[{"id":"own:shopping","name":"Shopping list","source":"the person's own kitchen, kept by Nina (no server)"}]` {
+		t.Fatalf("lists: %s", got)
+	}
+	call(t, p, "kitchen_note", `{"name": "milk", "level": "low"}`)
+	for _, n := range []string{"flour", "lemons", "milk", "Lemons"} {
+		call(t, p, "kitchen_add", `{"list": "own:shopping", "name": "`+n+`"}`)
+	}
+	items := call(t, p, "kitchen_items", `{"list": "own:shopping"}`)
+	if got := js(items["items"]); got != `[{"id":"1","name":"flour"},{"id":"2","name":"lemons"},{"id":"3","name":"milk"}]` {
+		t.Fatalf("items: %s", got)
+	}
+	a := call(t, p, "kitchen_remove", `{"list": "own:shopping", "item": "3"}`)
+	if !strings.Contains(a["done"].(string), "milk is in again") {
+		t.Fatalf("bought: %s", js(a))
+	}
+	if got := js(call(t, p, "kitchen_stock", `{}`)["short"]); got != `[]` {
+		t.Fatalf("milk still short: %s", got)
+	}
+	if _, err := p.Tool(context.Background(), []byte("kitchen_remove"), []byte(`{"list": "own:shopping", "item": "3"}`)); err == nil {
+		t.Error("CONTROL: checked off twice")
+	}
+	// CONTROL: Mealie's lists, not its own beside them
+	m := ownIn(t, t.TempDir(), config)
+	if got := js(call(t, m, "kitchen_lists", `{}`)["lists"]); strings.Contains(got, "own:shopping") || !strings.Contains(got, "mealie:") {
+		t.Fatalf("CONTROL: lists with Mealie: %s", got)
+	}
+}
+
+// How many calories: an estimate with its basis, per serving of the household (2 by default); a line it cannot
+// count named. CONTROL: lines that name no food it knows: no estimate, said so.
+func TestACalorieEstimateSaysItsBasis(t *testing.T) {
+	p := ownIn(t, t.TempDir(), "")
+	a := call(t, p, "kitchen_estimate", `{"lines": ["200 g spaghetti", "2 eggs", "50g parmesan", "100 g bacon", "salt and pepper to taste", "a dash of hot sauce"]}`)
+	if a["estimate"] != "about 820 calories a serving (1640 in all, 2 servings)" || js(a["partial"]) != `["a dash of hot sauce"]` ||
+		!strings.Contains(a["basis"].(string), "not advice") {
+		t.Fatalf("estimate: %s", js(a))
+	}
+	if a := call(t, p, "kitchen_estimate", `{"lines": ["200 g spaghetti"], "servings": 4}`); a["per_serving"] != float64(186) {
+		t.Errorf("four servings: %s", js(a))
+	}
+	a = call(t, p, "kitchen_estimate", `{"lines": ["some love", "a dash of mystery"]}`)
+	if !strings.HasPrefix(a["estimate"].(string), "none") || a["calories"] != nil {
+		t.Errorf("CONTROL: %s", js(a))
+	}
+}

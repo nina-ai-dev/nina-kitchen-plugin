@@ -10,15 +10,15 @@
 name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
-version: 0.4.0
-line: "shopping and cooking from the person's own Mealie and Grocy: shopping lists and their items, recipes and the week's meals, and what is in stock or running short"
+version: 0.5.0
+line: "a home kitchen out of the box: what is in and what runs low, one shopping list, a calorie estimate; the person's own Mealie and Grocy if they have them"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
   mcp: true                     # Nina serves MCP for it from these tools
   package: {name: kitchen, dir: domains/kitchen, image: domains/kitchen/image}   # its rules (nina-live core/packages.go)
   tools:
     - name: kitchen_lists
-      description: "The person's shopping lists, in their own Mealie and Grocy: each with its id for the other tools (mealie:… or grocy:…) and its name."
+      description: "The person's shopping lists: their own Mealie's and Grocy's (mealie:… or grocy:…), or, with neither, the kitchen's own one (own:shopping); each with its id for the other tools and its name."
       input_schema: {type: object, properties: {}}
     - name: kitchen_items
       description: "What is on one shopping list: each item's id, its name, quantity and unit, a note, whether it is checked off, and how many recipes asked for it."
@@ -45,8 +45,14 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "Plan a meal in the person's Mealie: a recipe, or a meal in words, on a day (it adds to that day's plan; only what the person asked for)."
       input_schema: {type: object, properties: {date: {type: string, description: "the day, 2026-12-10"}, meal: {type: string, enum: [breakfast, lunch, dinner, side, snack, drink, dessert]}, recipe: {type: string, description: "a recipe's id from kitchen_recipes"}, title: {type: string, description: "instead: the meal in words"}}, required: [date]}
     - name: kitchen_stock
-      description: "What is in the person's Grocy: its stock (each product's amount and best-before day), what runs short of its minimum (and how much is missing), what is due within three days. Words narrow it to products named so."
-      input_schema: {type: object, properties: {words: {type: string, description: "a product's name, or part of it (none: all)"}}}
+      description: "What is in the kitchen: each thing's level (plenty, some, low, out), count, where it is kept and until when it is good, as the person said them (or, with Grocy set, Grocy's stock and amounts); what runs short; what is due within three days. may_be: her own observation after cooking, not the person's word. Words narrow it to things named so."
+      input_schema: {type: object, properties: {words: {type: string, description: "a thing's name, or part of it (none: all)"}}}
+    - name: kitchen_note
+      description: "The person's report of what is in their kitchen (\"we're out of eggs\", \"the milk is low\", \"six eggs\", \"the chicken is good until Friday\"): its level in a home's words, or how many, where it is kept, until when it is good. Only what they said; never a guess. It puts nothing on the shopping list."
+      input_schema: {type: object, properties: {name: {type: string, description: "what, in the person's words"}, level: {type: string, enum: [plenty, some, low, out]}, count: {type: number, description: "how many, only when they count it (0: out)"}, store: {type: string, description: "where it is kept: fridge, freezer, cupboard, or the person's word"}, good_until: {type: string, description: "the day it is good until, YYYY-MM-DD, only when they said one"}, note: {type: string}}, required: [name]}
+    - name: kitchen_estimate
+      description: "About how many calories a recipe has, per serving and in all, from its ingredient lines as written: an estimate with its basis, and the lines it could not count. Say it as an estimate (\"about 450 calories a serving\"), with how it was reached; never diet, health or allergy advice."
+      input_schema: {type: object, properties: {lines: {type: array, items: {type: string}, description: "the recipe's ingredient lines, as written"}, servings: {type: number, description: "how many it serves (none: the household's)"}}, required: [lines]}
     - name: kitchen_readings      # her host's (port.llp hosted): never a task's
       description: "The kitchen's rules' readings before an act: COOK, whether the recipe's supplies are in stock; NEXT, the kind of the step now. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, frame: {type: object}}, required: [verb]}
@@ -54,6 +60,9 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "What the kitchen's rules did with an act (done, refused, advanced, its reports): the cooking's step follows it. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, cmd: {type: string}, done: {type: boolean}, refused: {type: boolean}, advanced: {type: boolean}, reports: {type: array, items: {type: string}}}, required: [verb, cmd]}
 config:                         # her Settings' card for this plugin (each service optional; the tokens never logged)
+  - {key: household, label: "How many eat at home", kind: text, help: "recipes are scaled and estimated for them; empty: 2"}
+  - {key: staples, label: "Always in the house", kind: text, help: "never put on the list, never missing from a recipe; empty: salt, pepper, oil, water, sugar"}
+  - {key: stores, label: "Where food is kept", kind: text, help: "empty: fridge, freezer, cupboard"}
   - {key: mealie_url, label: "Mealie's address", kind: url, help: "where your Mealie answers, e.g. http://mealie.example:9000; empty: no Mealie"}
   - {key: mealie_token, label: "Mealie's API token", kind: secret, help: "Mealie: your profile, API Tokens, Generate"}
   - {key: grocy_url, label: "Grocy's address", kind: url, help: "where your Grocy answers, e.g. http://grocy.example; empty: no Grocy"}

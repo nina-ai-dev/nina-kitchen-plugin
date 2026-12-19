@@ -8,13 +8,15 @@ include "ontology/port/terms.llp".
 % its reads (Mealie's lists, items, recipes and week; Grocy's stock), and two of her host's: its package's readings
 % and what the kitchen's rules did with each act, never a task's
 type kitchen_own < own {kitchen_lists kitchen_items kitchen_recipes kitchen_recipe kitchen_week kitchen_stock
-  kitchen_readings kitchen_told}.
+  kitchen_estimate kitchen_readings kitchen_told}.
 hosted(kitchen_readings). hosted(kitchen_told).
 
 % the field's operations: an entry on a list added or removed (checked off), a recipe's ingredients to the list, a
 % meal planned. It buys and orders nothing.
-type kitchen_verb < offered {kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan}.
+type kitchen_verb < offered {kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan kitchen_note}.
 does(kitchen_add, add, entry).
+% the person's report of what is in, a level of a home's words (its own store, 0.5): set on a supply, mild
+does(kitchen_note, set, supply).
 does(kitchen_remove, remove, entry).
 does(kitchen_recipe_to_list, add, entry).
 does(kitchen_plan, set, plan).
@@ -24,14 +26,18 @@ type kitchen_slot < slot {recipe}.
 told_by(kitchen_recipe_to_list, recipe, any).
 
 % its entities: a list (a record), an item (an entry), a recipe, an ingredient (food), the week's plan, a product
-% (Grocy's: a thing kept in stock, food or a household supply)
-type kitchen_notion < notion {list item recipe ingredient week_plan product}.
+% (Grocy's: a thing kept in stock, food or a household supply), and its own store's: a food item (what is in), a store
+% (where it is kept: a fridge, a cupboard), a calorie estimate
+type kitchen_notion < notion {list item recipe ingredient week_plan product food_item store nutrition}.
 stands_for(list, broad, record).
 stands_for(item, broad, entry).
 stands_for(recipe, exact, recipe).
 stands_for(ingredient, broad, food).
 stands_for(week_plan, broad, plan).
 stands_for(product, broad, supply).
+stands_for(food_item, broad, food).
+stands_for(store, broad, place).
+stands_for(nutrition, broad, information).
 
 type kitchen_skill < skill {provisioning}.
 provides(provisioning, entry). provides(provisioning, recipe). provides(provisioning, food). provides(provisioning, plan).

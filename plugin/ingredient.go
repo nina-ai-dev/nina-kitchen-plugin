@@ -1,0 +1,180 @@
+package plugin
+
+import (
+	"strconv"
+	"strings"
+)
+
+// An ingredient line, as a page or a person wrote it, and what it names underneath (nina-narratives
+// ontology/fields/provisioning.yaml ingredient: text, name, quantity, unit, grams, staple). The line is always kept
+// and shown as written; what is parsed is only for matching, scaling and estimating, never shown instead of it.
+type ingredient struct {
+	Text     string  // the line as written
+	Name     string  // what it names ("garlic"), lower case
+	Quantity float64 // 0: none said
+	Unit     string  // a unit's own name (g, ml, tbsp, clove…), "" for a count
+	Grams    float64 // 0: not known (a unit or a piece with no weight here)
+	Staple   bool
+}
+
+// units: a unit's spellings → its own name, and how much of it is a gram (weights) or a millilitre (volumes, then
+// by the food's density), or a piece's usual weight.
+var unitNames = map[string]string{
+	"g": "g", "gr": "g", "gram": "g", "grams": "g", "gramme": "g", "grammes": "g",
+	"kg": "kg", "kilo": "kg", "kilos": "kg", "kilogram": "kg", "kilograms": "kg",
+	"mg": "mg",
+	"ml": "ml", "millilitre": "ml", "millilitres": "ml", "milliliter": "ml", "milliliters": "ml",
+	"l": "l", "litre": "l", "litres": "l", "liter": "l", "liters": "l",
+	"dl": "dl", "cl": "cl",
+	"tsp": "tsp", "teaspoon": "tsp", "teaspoons": "tsp", "t": "tsp",
+	"tbsp": "tbsp", "tablespoon": "tbsp", "tablespoons": "tbsp", "tbs": "tbsp", "tbl": "tbsp",
+	"cup": "cup", "cups": "cup",
+	"oz": "oz", "ounce": "oz", "ounces": "oz",
+	"lb": "lb", "lbs": "lb", "pound": "lb", "pounds": "lb",
+	"clove": "clove", "cloves": "clove",
+	"pinch": "pinch", "pinches": "pinch",
+	"handful": "handful", "handfuls": "handful",
+	"slice": "slice", "slices": "slice",
+	"can": "can", "cans": "can", "tin": "can", "tins": "can",
+	"bunch": "bunch", "bunches": "bunch",
+	"stick": "stick", "sticks": "stick",
+	"piece": "", "pieces": "", "pcs": "", "pc": "",
+}
+
+var gramsPer = map[string]float64{"g": 1, "kg": 1000, "mg": 0.001, "oz": 28.35, "lb": 453.6,
+	"clove": 5, "pinch": 0.4, "handful": 30, "slice": 30, "can": 400, "bunch": 100, "stick": 113}
+
+var mlPer = map[string]float64{"ml": 1, "l": 1000, "dl": 100, "cl": 10, "tsp": 5, "tbsp": 15, "cup": 240}
+
+var numberWords = map[string]float64{"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+	"seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "half": 0.5, "dozen": 12}
+
+var fractions = strings.NewReplacer("½", " 1/2", "¼", " 1/4", "¾", " 3/4", "⅓", " 1/3", "⅔", " 2/3", "⅛", " 1/8")
+
+// parseLine: what a line names. A line that does not parse keeps its text and names what is left of it.
+func parseLine(text string, staples []string) ingredient {
+	in := ingredient{Text: strings.TrimSpace(text)}
+	s := strings.ToLower(fractions.Replace(in.Text))
+	// "2 cloves garlic, crushed": what comes after is how, not what (a comma in a number, "1,5 kg", is the number's)
+	for _, cut := range []string{", ", "("} {
+		if i := strings.Index(s, cut); i > 0 {
+			s = s[:i]
+		}
+	}
+	s = strings.TrimSuffix(s, ",")
+	words := strings.Fields(strings.NewReplacer("-", " ", "–", " ").Replace(s))
+	i := 0
+	// the quantity: 2, 1.5, 1,5, 1/2, 1 1/2, a, two, "200g" (a number and its unit together)
+	for i < len(words) {
+		w := words[i]
+		if q, ok := number(w); ok {
+			in.Quantity += q
+			i++
+			continue
+		}
+		if q, ok := numberWords[w]; ok && (in.Quantity == 0 || w == "half") {
+			if w == "half" && in.Quantity > 0 {
+				in.Quantity += 0.5
+			} else {
+				in.Quantity = q
+			}
+			i++
+			continue
+		}
+		if n, u := splitNumberUnit(w); u != "" {
+			in.Quantity += n
+			words[i] = u // the unit read next
+		}
+		break
+	}
+	if i < len(words) {
+		if u, ok := unitNames[strings.TrimSuffix(words[i], ".")]; ok && in.Quantity > 0 {
+			in.Unit = u
+			i++
+		}
+	}
+	for i < len(words) && (words[i] == "of" || words[i] == "x") {
+		i++
+	}
+	in.Name = strings.Join(words[i:], " ")
+	if in.Quantity == 0 && in.Name == "" {
+		in.Name = s
+	}
+	for _, st := range staples {
+		if key(in.Name) == key(st) || strings.HasSuffix(" "+key(in.Name), " "+key(st)) && !strings.Contains(in.Name, "bell") {
+			in.Staple = true
+		}
+	}
+	in.Grams = grams(in)
+	return in
+}
+
+// number: 2, 1.5, 1,5, 1/2.
+func number(w string) (float64, bool) {
+	if a, b, ok := strings.Cut(w, "/"); ok {
+		x, err1 := strconv.ParseFloat(a, 64)
+		y, err2 := strconv.ParseFloat(b, 64)
+		if err1 == nil && err2 == nil && y != 0 {
+			return x / y, true
+		}
+		return 0, false
+	}
+	f, err := strconv.ParseFloat(strings.Replace(w, ",", ".", 1), 64)
+	return f, err == nil && f >= 0
+}
+
+// splitNumberUnit: "200g" → 200, "g".
+func splitNumberUnit(w string) (float64, string) {
+	j := 0
+	for j < len(w) && (w[j] >= '0' && w[j] <= '9' || w[j] == '.' || w[j] == ',') {
+		j++
+	}
+	if j == 0 || j == len(w) {
+		return 0, ""
+	}
+	n, ok := number(w[:j])
+	if _, unit := unitNames[w[j:]]; !ok || !unit {
+		return 0, ""
+	}
+	return n, w[j:]
+}
+
+// grams: the line's weight underneath, when its unit or its piece says it (0: not known).
+func grams(in ingredient) float64 {
+	q := in.Quantity
+	if q == 0 {
+		return 0
+	}
+	if g, ok := gramsPer[in.Unit]; ok {
+		return q * g
+	}
+	if ml, ok := mlPer[in.Unit]; ok {
+		d := 1.0
+		if f, ok := foodOf(in.Name); ok && f.density > 0 {
+			d = f.density
+		}
+		return q * ml * d
+	}
+	if in.Unit == "" {
+		if f, ok := foodOf(in.Name); ok && f.piece > 0 {
+			return q * f.piece
+		}
+	}
+	return 0
+}
+
+// key: a name for matching: lower case, its last word in the singular ("Eggs" and "egg", "tomatoes" and "tomato").
+func key(name string) string {
+	s := strings.Join(strings.Fields(strings.ToLower(name)), " ")
+	switch {
+	case strings.HasSuffix(s, "oes"), strings.HasSuffix(s, "ches"), strings.HasSuffix(s, "shes"):
+		return s[:len(s)-2]
+	case strings.HasSuffix(s, "ies"):
+		return s[:len(s)-3] + "y"
+	case strings.HasSuffix(s, "ss"):
+		return s
+	case strings.HasSuffix(s, "s"):
+		return s[:len(s)-1]
+	}
+	return s
+}

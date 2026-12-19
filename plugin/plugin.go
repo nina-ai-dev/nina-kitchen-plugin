@@ -13,7 +13,7 @@ import (
 )
 
 // Version is plugin.yaml's (a test checks it against it).
-const Version = "0.4.0"
+const Version = "0.5.0"
 
 // Host is Nina's facilities as the plugin uses them.
 type Host interface {
@@ -39,10 +39,11 @@ type Plugin struct {
 	H Host
 
 	mealie, grocy service
-	buf           []byte // a service's answer
-	aux           []byte // a second answer (Grocy's products, to name its lines)
-	sub           []byte // one member of it
-	val           []byte // one value
+	kitchen       kitchen // its own store's settings (store.go)
+	buf           []byte  // a service's answer
+	aux           []byte  // a second answer (Grocy's products, to name its lines)
+	sub           []byte  // one member of it
+	val           []byte  // one value
 	out           []byte
 	state         []byte // the cooking's state (cooking.go)
 
@@ -63,11 +64,30 @@ func (p *Plugin) Start() error {
 	p.nextAsk = p.H.Now().Add(firstAsk)
 	p.mealie = service{name: "Mealie", header: "Authorization: Bearer "}
 	p.grocy = service{name: "Grocy", header: "GROCY-API-KEY: "}
+	p.kitchen = defaultKitchen()
 	n, err := p.H.ConfigGet(p.buf)
 	if err != nil || n == 0 {
-		return nil // nothing set yet: each tool says what is missing
+		return nil // nothing set: her own store, with its defaults
 	}
 	doc := append([]byte(nil), p.buf[:n]...)
+	if v, ok := p.get(doc, "household"); ok {
+		if h, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && h > 0 && h < 50 {
+			p.kitchen.household = h
+		}
+	}
+	for _, l := range []struct {
+		key  string
+		into *[]string
+	}{{"staples", &p.kitchen.staples}, {"stores", &p.kitchen.stores}} {
+		if v, ok := p.get(doc, l.key); ok && strings.TrimSpace(v) != "" {
+			*l.into = nil
+			for _, w := range strings.Split(v, ",") {
+				if w = strings.ToLower(strings.TrimSpace(w)); w != "" && len(*l.into) < 30 {
+					*l.into = append(*l.into, w)
+				}
+			}
+		}
+	}
 	for _, s := range []struct {
 		svc        *service
 		url, token string
@@ -94,15 +114,32 @@ func (p *Plugin) UI(method, path string, body []byte) (int, []byte) {
 // Tool: its tools.
 func (p *Plugin) Tool(name string, args []byte) (string, error) {
 	var err error
+	own := p.ownLists() || p.str(args, "list") == ownList
 	switch name {
 	case "kitchen_lists":
 		err = p.lists()
 	case "kitchen_items":
-		err = p.items(args)
+		if own {
+			err = p.ownItems()
+		} else {
+			err = p.items(args)
+		}
 	case "kitchen_add":
-		err = p.add(args)
+		if own {
+			err = p.ownAdd(args)
+		} else {
+			err = p.add(args)
+		}
 	case "kitchen_remove":
-		err = p.remove(args)
+		if own {
+			err = p.ownRemove(args)
+		} else {
+			err = p.remove(args)
+		}
+	case "kitchen_note":
+		err = p.note(args)
+	case "kitchen_estimate":
+		err = p.estimateTool(args)
 	case "kitchen_recipes":
 		err = p.recipes(args)
 	case "kitchen_recipe":
@@ -114,7 +151,11 @@ func (p *Plugin) Tool(name string, args []byte) (string, error) {
 	case "kitchen_plan":
 		err = p.plan(args)
 	case "kitchen_stock":
-		err = p.stock(args)
+		if p.ownStock() {
+			err = p.ownStockRead(args)
+		} else {
+			err = p.stock(args)
+		}
 	case "kitchen_readings": // her host's (port.llp hosted, host.yaml readings:): the kitchen's rules' readings, never a task's
 		err = p.readings(args)
 	case "kitchen_told": // her host's: what the kitchen's rules did with an act

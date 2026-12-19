@@ -269,15 +269,18 @@ func TestGrocysStockAndList(t *testing.T) {
 	}
 }
 
-// Nothing set up: each tool says where its address and token go, and asks nothing. A token refused is said as such,
-// without the token. Only one service set up: the other's tools say so.
+// Nothing set up: the lists and what is in are her own store's (0.5, s-e9fa3bef), a service's own tool says where
+// its address and token go, and nothing is asked of any service. A token refused is said as such, without the token.
+// Only one service set up: the other's tools say so.
 func TestWhatIsNotSetUpIsSaid(t *testing.T) {
 	s := invented()
 	p, _ := load(t, s, "")
-	for _, tool := range []string{"kitchen_lists", "kitchen_recipes", "kitchen_stock"} {
-		_, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`))
-		if err == nil || !strings.Contains(err.Error(), "card in Nina's Settings") {
-			t.Errorf("%s: %v", tool, err)
+	if _, err := p.Tool(context.Background(), []byte("kitchen_recipes"), []byte(`{}`)); err == nil || !strings.Contains(err.Error(), "card in Nina's Settings") {
+		t.Errorf("kitchen_recipes: %v", err)
+	}
+	for _, tool := range []string{"kitchen_lists", "kitchen_stock"} {
+		if b, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`)); err != nil || !strings.Contains(string(b), "kept by Nina (no server)") {
+			t.Errorf("%s, her own: %s %v", tool, b, err)
 		}
 	}
 	if len(s.reqs) != 0 {

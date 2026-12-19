@@ -15,10 +15,12 @@ const mealieSource = "Mealie (the person's own)"
 // lists: kitchen_lists → {"lists": [{id, name, source}]}: Mealie's shopping lists and Grocy's, each service the
 // person set up.
 func (p *Plugin) lists() error {
-	if !p.mealie.on() && !p.grocy.on() {
-		return errors.New("neither Mealie nor Grocy is set up: their addresses and API tokens go on the kitchen plugin's card in Nina's Settings")
-	}
 	o := append(p.out[:0], `{"lists":[`...)
+	if p.ownLists() { // neither Mealie nor Grocy: its own list, one
+		o = p.listLine(o, ownList, "Shopping list", ownSource)
+		p.out = append(o, ']', '}')
+		return nil
+	}
 	if p.mealie.on() {
 		doc, err := p.ask(p.mealie, "GET", "/api/households/shopping/lists?page=1&perPage=50&orderBy=name&orderDirection=asc", nil, p.buf)
 		if err != nil {

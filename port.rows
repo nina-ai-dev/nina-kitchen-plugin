@@ -18,14 +18,15 @@ T notion - base
 T report - open
 T sensor - base
 T skill - base
-T kitchen_own own closed kitchen_lists kitchen_items kitchen_recipes kitchen_recipe kitchen_week kitchen_stock kitchen_readings kitchen_told
-T kitchen_verb offered closed kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan
-T kitchen_notion notion closed list item recipe ingredient week_plan product
+T kitchen_own own closed kitchen_lists kitchen_items kitchen_recipes kitchen_recipe kitchen_week kitchen_stock kitchen_estimate kitchen_readings kitchen_told
+T kitchen_verb offered closed kitchen_add kitchen_remove kitchen_recipe_to_list kitchen_plan kitchen_note
+T kitchen_notion notion closed list item recipe ingredient week_plan product food_item store nutrition
 T kitchen_skill skill closed provisioning
 H approved_for
 H by
 H does
 h kitchen_add add entry
+h kitchen_note set supply
 h kitchen_plan set plan
 h kitchen_recipe_to_list add entry
 h kitchen_remove remove entry
@@ -34,6 +35,7 @@ H filled
 H fired_by
 H fits
 h kitchen_add
+h kitchen_note
 h kitchen_plan
 h kitchen_recipe_to_list
 h kitchen_remove
@@ -49,6 +51,7 @@ H notes
 H opens_wait
 H passes
 h *own
+h kitchen_estimate
 h kitchen_items
 h kitchen_lists
 h kitchen_readings
@@ -76,11 +79,14 @@ H runs
 H shows
 H signs
 H stands_for
+h food_item broad food
 h ingredient broad food
 h item broad entry
 h list broad record
+h nutrition broad information
 h product broad supply
 h recipe exact recipe
+h store broad place
 h week_plan broad plan
 H tells
 H told_by

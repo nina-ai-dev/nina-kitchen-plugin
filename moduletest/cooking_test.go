@@ -312,9 +312,13 @@ func TestItsStockIsReadAsItsAdapterSays(t *testing.T) {
 	if err := json.Unmarshal(a[field], &short); err != nil || len(short) != 1 || short[0].Product != "Milk" {
 		t.Fatalf("%s's %s: %s (%v)", tool, field, a[field], err)
 	}
+	// CONTROL: no Grocy: her own store answers the same field, and nothing of Grocy's is in it
 	p, _ = load(t, invented(), "")
-	if _, err := p.Tool(context.Background(), []byte(tool), []byte(`{}`)); err == nil {
-		t.Error("CONTROL: no Grocy, and an answer")
+	out, err = p.Tool(context.Background(), []byte(tool), []byte(`{}`))
+	a = nil
+	json.Unmarshal(out, &a)
+	if err != nil || string(a[field]) != "[]" {
+		t.Errorf("CONTROL: no Grocy: %s %v", out, err)
 	}
 }
 
