@@ -12,7 +12,7 @@ name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
 targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
-version: 0.6.1
+version: 0.6.2
 line: "a home kitchen out of the box: what is in and what runs low, one shopping list, recipes kept from a page and cooked step by step, a calorie estimate; nothing to host"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -55,11 +55,11 @@ module:                         # a WASM module in Nina's own process, on her co
       input_schema: {type: object, properties: {recipe: {type: string, description: "a kept recipe's id or name from kitchen_recipes"}}, required: [recipe]}
     - name: kitchen_stock
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "What is in the kitchen: each thing's level (plenty, some, low, out), count, where it is kept and until when it is good, as the person said them; what runs short; what is due within three days. may_be: her own observation after cooking, not the person's word. Words narrow it to things named so."
+      description: "What is in the kitchen and where food is kept (the pantry, the cupboard, the fridge, the freezer; \"what do we have in the pantry\" is this): each thing's level (plenty, some, low, out), count, where it is kept and until when it is good, as the person said them; what runs short; what is due within three days. may_be: her own observation after cooking, not the person's word. Words narrow it to things named so."
       input_schema: {type: object, properties: {words: {type: string, description: "a thing's name, or part of it (none: all)"}}}
     - name: kitchen_note
       description: "The person's report of what is in their kitchen (\"we're out of eggs\", \"the milk is low\", \"six eggs\", \"the chicken is good until Friday\"): its level in a home's words, or how many, where it is kept, until when it is good. Only what they said; never a guess. It puts nothing on the shopping list."
-      input_schema: {type: object, properties: {name: {type: string, description: "what, in the person's words"}, level: {type: string, enum: [plenty, some, low, out]}, count: {type: number, description: "how many, only when they count it (0: out)"}, store: {type: string, description: "where it is kept: fridge, freezer, cupboard, or the person's word"}, good_until: {type: string, description: "the day it is good until, YYYY-MM-DD, only when they said one"}, note: {type: string}}, required: [name]}
+      input_schema: {type: object, properties: {name: {type: string, description: "what, in the person's words"}, level: {type: string, enum: [plenty, some, low, out]}, count: {type: number, description: "how many, only when they count it (0: out)"}, store: {type: string, description: "where it is kept: fridge, freezer, cupboard, pantry, or the person's word"}, good_until: {type: string, description: "the day it is good until, YYYY-MM-DD, only when they said one"}, note: {type: string}}, required: [name]}
     - name: kitchen_estimate
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
       description: "About how many calories a recipe has, per serving and in all, from its ingredient lines as written: an estimate with its basis, and the lines it could not count. Say it as an estimate (\"about 450 calories a serving\"), with how it was reached; never diet, health or allergy advice."

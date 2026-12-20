@@ -1,5 +1,8 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.2 (2026-12-20): her stock found by where food is kept** (kitchen_stock names the pantry, cupboard, fridge and
+> freezer: "what do we have in the pantry" had gone to the home's rooms).
+>
 > **0.6.1 (2026-12-20): no settings; recipes scaled when asked** (README.md, "No settings").
 >
 > **0.6.0 (2026-12-20): Mealie and Grocy are taken out.** The user: "We deprecated those in design ... Both are replaced

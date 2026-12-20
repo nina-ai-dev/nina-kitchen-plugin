@@ -389,3 +389,40 @@ func TestItHasNoSettings(t *testing.T) {
 		}
 	}
 }
+
+// kitchen_stock is found by where food is kept (0.6.2; the local tester's run 20261220T172041 on 0.6.1: "What do we have
+// in the pantry?" went to home_read, the pantry taken for a room the home's model knows): its description names the
+// pantry, cupboard, fridge and freezer. CONTROL: it names no room food is not kept in (the living room, a bedroom), so
+// a question about one stays the home's (home_read).
+func TestItsStockIsFoundByWhereFoodIsKept(t *testing.T) {
+	b, err := os.ReadFile("../plugin.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	desc := ""
+	lines := strings.Split(string(b), "\n")
+	for i, l := range lines {
+		if strings.TrimSpace(l) == "- name: kitchen_stock" {
+			for _, m := range lines[i+1:] {
+				if d, ok := strings.CutPrefix(strings.TrimSpace(m), "description:"); ok {
+					desc = strings.ToLower(d)
+					break
+				}
+			}
+			break
+		}
+	}
+	if desc == "" {
+		t.Fatal("no kitchen_stock description in plugin.yaml")
+	}
+	for _, w := range []string{"pantry", "cupboard", "fridge", "freezer"} {
+		if !strings.Contains(desc, w) {
+			t.Errorf("kitchen_stock's description does not name the %s: %s", w, desc)
+		}
+	}
+	for _, w := range []string{"living room", "bedroom", "bathroom", "garage"} {
+		if strings.Contains(desc, w) {
+			t.Errorf("CONTROL: kitchen_stock's description names the %s, a room food is not kept in", w)
+		}
+	}
+}
