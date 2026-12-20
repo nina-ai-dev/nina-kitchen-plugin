@@ -56,7 +56,6 @@ func (p *Plugin) cardState() ([]byte, error) {
 	}
 	o = append(o, p.out...)
 	o = append(o, `,"lists":""`...) // the person's own lists elsewhere: none since 0.6.0 (its card shows its own)
-	o = appendStr(append(o, `,"stores":`...), strings.Join(p.kitchen.stores, ", "))
 	p.out = p.out[:0]
 	return append(o, '}'), nil
 }

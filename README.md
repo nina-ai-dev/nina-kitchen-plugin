@@ -15,7 +15,7 @@ Built *ontology first* (nina-narratives `methodology/ONTOLOGY-FIRST.md`): her pr
 | `kitchen_remove {list, item}` | remove an entry: checked off (a deed); bought, the food is in again |
 | `kitchen_recipe_to_list {recipe}` | a kept recipe's ingredients on the list (a deed), staples never, none twice |
 | `kitchen_recipes {words, top}` | find kept recipes (read) |
-| `kitchen_recipe {recipe}` | read a kept recipe, with what of it is out and an estimate (read) |
+| `kitchen_recipe {recipe, servings, times}` | read a kept recipe, with what of it is out and an estimate; scaled for servings or times asked (read) |
 | `kitchen_page {url}` | read a page's recipe (its schema.org Recipe), held to keep |
 | `kitchen_keep` / `kitchen_forget {recipe}` | keep the recipe last read / forget a kept one (deeds) |
 | `kitchen_stock {words}` | what is in, what runs short, what is due (read) |
@@ -56,10 +56,16 @@ in `port.llp`, named in `host.yaml`: never a task's):
 Its stock (`host.yaml`'s `stock:`): Nina reads `kitchen_stock`'s `short` list at her moments (nina-live
 `core/stock.go`).
 
-## Its settings
+## No settings (0.6.1)
 
-On its card in Nina's Settings, each may be left empty: `household` (how many eat at home: 2), `staples` (always in
-the house: salt, pepper, oil, water, sugar), `stores` (where food is kept: fridge, freezer, cupboard).
+It has none since 0.6.1 (the user, 2026-12-20: "delete config from kitchen plugin"). The staples are always salt,
+pepper, oil, water and sugar: never put on a list, never missing from a recipe. A recipe is scaled when the person asks:
+`kitchen_recipe {recipe, servings}` (how many, in the recipe's own yield: servings, or pieces where it says "Makes 12")
+or `{recipe, times}` (2: double, 0.5: half) works each ingredient's leading quantity out again ("100g plain flour" for
+twice: "200g plain flour"), keeps a line with no number as written, says the factor after one counted in words ("a
+pinch of salt (×2)"), and says by how much (`scaled`); its steps keep the recipe's own quantities. A recipe whose page
+says no yield is taken as written for 2. Before 0.6.1 its Settings card had `household` (only this "for 2"), `staples`
+and `stores` (shown nowhere: unused).
 
 ## How Nina takes it in
 

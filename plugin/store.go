@@ -9,9 +9,8 @@ import (
 
 // Her own store: the kitchen with nothing to host (docs/design/KITCHEN.md in nina-narratives, s-e9fa3bef). What is
 // in, roughly (a level in a home's words: plenty, some, low, out; a count only where people count; a date only when
-// they say one), where it is kept, and a shopping list of its own for a home with no Mealie or Grocy. Kept in its
-// data folder (pantry.json), so the same on a Pi and on a phone. Grocy, when set, keeps what is in instead; Mealie
-// or Grocy, when set, keep the lists.
+// they say one), where it is kept, and a shopping list of its own. Kept in its data folder (pantry.json), so the same
+// on a Pi and on a phone (Mealie and Grocy, which once kept these instead, were taken out in 0.6.0).
 
 const (
 	pantryFile = "pantry.json"
@@ -40,18 +39,16 @@ type pantry struct {
 	nextID int
 }
 
-// settings beyond its services: the household's size, the staples, the stores (its card's overrides)
+// kitchen: what it takes as given (no settings since 0.6.1): the servings a recipe with no yield is taken to make,
+// and the staples, never put on a list nor missing from a recipe.
 type kitchen struct {
 	household int
 	staples   []string
-	stores    []string
 }
 
 func defaultKitchen() kitchen {
-	return kitchen{household: 2, staples: []string{"salt", "pepper", "oil", "water", "sugar"},
-		stores: []string{"fridge", "freezer", "cupboard"}}
+	return kitchen{household: 2, staples: []string{"salt", "pepper", "oil", "water", "sugar"}}
 }
-
 
 func (p *Plugin) loadPantry() (*pantry, error) {
 	pa := &pantry{nextID: 1}

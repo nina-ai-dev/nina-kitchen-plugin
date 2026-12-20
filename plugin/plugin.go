@@ -14,7 +14,7 @@ import (
 )
 
 // Version is plugin.yaml's (a test checks it against it).
-const Version = "0.6.0"
+const Version = "0.6.1"
 
 // Host is Nina's facilities as the plugin uses them.
 type Host interface {
@@ -48,34 +48,13 @@ const (
 	maxMember = 128 << 10
 )
 
-// Start reads its settings: household, staples, stores (each may be left out: its defaults).
+// Start: its buffers and its defaults. It has no settings since 0.6.1 (the user, 2026-12-20: "delete config from
+// kitchen plugin"; "Always in the house" - default yes): the staples are salt, pepper, oil, water and sugar, and a
+// recipe is scaled when it is asked for (kitchen_recipe's servings, times), not for a household's size set once.
 func (p *Plugin) Start() error {
 	p.buf, p.aux, p.sub, p.val = make([]byte, maxAnswer), make([]byte, maxAnswer), make([]byte, maxMember), make([]byte, 8<<10)
 	p.state = make([]byte, 32<<10)
 	p.kitchen = defaultKitchen()
-	n, err := p.H.ConfigGet(p.buf)
-	if err != nil || n == 0 {
-		return nil // nothing set: her own store, with its defaults
-	}
-	doc := append([]byte(nil), p.buf[:n]...)
-	if v, ok := p.get(doc, "household"); ok {
-		if h, err := strconv.Atoi(strings.TrimSpace(v)); err == nil && h > 0 && h < 50 {
-			p.kitchen.household = h
-		}
-	}
-	for _, l := range []struct {
-		key  string
-		into *[]string
-	}{{"staples", &p.kitchen.staples}, {"stores", &p.kitchen.stores}} {
-		if v, ok := p.get(doc, l.key); ok && strings.TrimSpace(v) != "" {
-			*l.into = nil
-			for _, w := range strings.Split(v, ",") {
-				if w = strings.ToLower(strings.TrimSpace(w)); w != "" && len(*l.into) < 30 {
-					*l.into = append(*l.into, w)
-				}
-			}
-		}
-	}
 	return nil
 }
 

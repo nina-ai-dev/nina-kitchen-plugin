@@ -12,7 +12,7 @@ name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
 targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
-version: 0.6.0
+version: 0.6.1
 line: "a home kitchen out of the box: what is in and what runs low, one shopping list, recipes kept from a page and cooked step by step, a calorie estimate; nothing to host"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -39,8 +39,8 @@ module:                         # a WASM module in Nina's own process, on her co
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
     - name: kitchen_recipe
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "One kept recipe whole: its ingredients as written, its steps, servings, time and where it came from, what of it the person said is out (missing; staples never) and a calorie estimate."
-      input_schema: {type: object, properties: {recipe: {type: string, description: "its id or name from kitchen_recipes"}}, required: [recipe]}
+      description: "One kept recipe whole: its ingredients as written, its steps, servings, time and where it came from, what of it the person said is out (missing; staples never) and a calorie estimate. Scaled when the person asks for another number (servings) or a multiple (times): its ingredients' quantities are then worked out again (scaled says by how much); its steps keep the recipe's own quantities."
+      input_schema: {type: object, properties: {recipe: {type: string, description: "its id or name from kitchen_recipes"}, servings: {type: number, description: "how many the person wants it for, in the recipe's own yield (servings; pieces where it says Makes 12)"}, times: {type: number, description: "a multiple of the recipe as written: 2 for double, 0.5 for half"}}, required: [recipe]}
     - name: kitchen_page
       description: "A recipe from a page's address (typed by the person, never spoken): the page's own recipe (schema.org), held to keep. A page with no recipe on it is refused: say so."
       input_schema: {type: object, properties: {url: {type: string, description: "the page's address, http(s)"}}, required: [url]}
@@ -71,7 +71,3 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "What the kitchen's rules did with an act (done, refused, advanced, its reports): the cooking's step follows it. Nina's own call."
       input_schema: {type: object, properties: {verb: {type: string}, cmd: {type: string}, done: {type: boolean}, refused: {type: boolean}, advanced: {type: boolean}, reports: {type: array, items: {type: string}}}, required: [verb, cmd]}
 web: web/cards.json             # her screens' Kitchen card (nina-live docs/design/plugin-cards.md)
-config:                         # her Settings' card for this plugin (each may be left empty: its default)
-  - {key: household, label: "How many eat at home", kind: text, help: "recipes are scaled and estimated for them; empty: 2"}
-  - {key: staples, label: "Always in the house", kind: text, help: "never put on the list, never missing from a recipe; empty: salt, pepper, oil, water, sugar"}
-  - {key: stores, label: "Where food is kept", kind: text, help: "empty: fridge, freezer, cupboard"}

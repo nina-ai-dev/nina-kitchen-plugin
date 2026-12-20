@@ -149,7 +149,7 @@ func TestTheKitchensTracesReplayAgainstItsHost(t *testing.T) {
 		sim, recipe string
 		short       bool
 		acts        []act // what the rules do with each of the trace's commands, in order
-		words              string
+		words       string
 	}{
 		{"01-a-recipe-from-start-to-its-wait", "eggs", false,
 			[]act{{done: true, advanced: true}, {done: true, reports: []string{"wait_begun"}}}, "simmer the eggs for 6 minutes"},
@@ -351,5 +351,41 @@ func TestNothingIsPlannedSinceMealie(t *testing.T) {
 	p, _, _ := loadIn(t, cookingPages(), "")
 	if _, err := p.Tool(context.Background(), []byte("kitchen_week"), []byte(`{}`)); err == nil {
 		t.Error("CONTROL: kitchen_week answered")
+	}
+}
+
+// A kept recipe scaled when the person asks (the user, 2026-12-20: "receipts scalable"): the tomato pasta (its page
+// says no yield: written for the household's 2) for 4, and doubled, has its quantities worked out again and says by
+// how much; what has no number (salt, basil to taste) stays as written. CONTROL: asked with neither, the recipe as
+// written, with no "scaled".
+func TestARecipeScaled(t *testing.T) {
+	p, _, _ := kitchenWith(t, false)
+	for _, args := range []string{`{"recipe": "tomato pasta", "servings": 4}`, `{"recipe": "tomato pasta", "times": 2}`} {
+		a := call(t, p, "kitchen_recipe", args)
+		r := a["recipe"].(map[string]any)
+		if got := js(r["ingredients"]); got != `["400 g spaghetti","2 jar tomato sauce","salt","basil, to taste"]` {
+			t.Errorf("%s: %s", args, got)
+		}
+		if s, _ := a["scaled"].(string); !strings.Contains(s, "2") || !strings.Contains(s, "steps keep") {
+			t.Errorf("%s: scaled %q", args, a["scaled"])
+		}
+	}
+	a := call(t, p, "kitchen_recipe", `{"recipe": "tomato pasta"}`) // CONTROL
+	if got := js(a["recipe"].(map[string]any)["ingredients"]); got != `["200 g spaghetti","1 jar tomato sauce","salt","basil, to taste"]` || a["scaled"] != nil {
+		t.Errorf("as written: %s, scaled %v", got, a["scaled"])
+	}
+}
+
+// No settings since 0.6.1 (the user, 2026-12-20: "delete config from kitchen plugin"): its plugin.yaml offers her
+// Settings no card for it.
+func TestItHasNoSettings(t *testing.T) {
+	b, err := os.ReadFile("../plugin.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "config:") {
+			t.Fatalf("plugin.yaml still has settings: %s", l)
+		}
 	}
 }

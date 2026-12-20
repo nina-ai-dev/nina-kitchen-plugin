@@ -390,7 +390,7 @@ func (p *Plugin) ownRecipes(args []byte) error {
 }
 
 // ownRecipe: kitchen_recipe: a kept recipe whole (its id or name), with what of it is out in her store
-// (staples never) and a calorie estimate for the household.
+// (staples never) and a calorie estimate a serving; for servings or times asked, its ingredients scaled (scale.go).
 func (p *Plugin) ownRecipe(args []byte) error {
 	kept, _, err := p.loadRecipes()
 	if err != nil {
@@ -418,7 +418,25 @@ func (p *Plugin) ownRecipe(args []byte) error {
 			}
 		}
 	}
-	o := p.recipeJSON(append(p.out[:0], `{"recipe":`...), r, false)
+	shown := r
+	servings, _ := strconv.ParseFloat(p.str(args, "servings"), 64)
+	times, _ := strconv.ParseFloat(p.str(args, "times"), 64)
+	f := 1.0
+	if servings > 0 || times > 0 {
+		f = scaleFactor(servings, times, r.servings, p.kitchen.household)
+		shown.ingredients = make([]string, len(r.ingredients))
+		for j, l := range r.ingredients {
+			shown.ingredients[j] = scaleLine(l, f)
+		}
+	}
+	o := p.recipeJSON(append(p.out[:0], `{"recipe":`...), shown, false)
+	if f != 1 {
+		said := "×" + amount(f, "") + " its own quantities"
+		if servings > 0 && times <= 0 {
+			said = "for " + trim(servings, 1) + " (written for " + strconv.Itoa(servingsOf(r.servings, p.kitchen.household)) + "): ×" + trim(f, 2)
+		}
+		o = appendStr(append(o, `,"scaled":`...), said+"; its steps keep the recipe's own quantities")
+	}
 	o = append(o, `,"missing":[`...)
 	for j, m := range missing {
 		if j > 0 {

@@ -1,5 +1,7 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.1 (2026-12-20): no settings; recipes scaled when asked** (README.md, "No settings").
+>
 > **0.6.0 (2026-12-20): Mealie and Grocy are taken out.** The user: "We deprecated those in design ... Both are replaced
 > by web search approach and storing grocery locally in the table on Google Documents." What follows about Mealie
 > and Grocy is the design as it was reviewed on 2026-12-10, kept as the record. Now: README.md; the Google Doc table:
