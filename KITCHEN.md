@@ -1,5 +1,8 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.6 (2026-12-28): what the person tells of their kitchen is her task's** (kitchen_stock says so: "we have two
+> litres of milk in the fridge" had gone to home_told, her note of the person).
+>
 > **0.6.5 (2026-12-28): keeping a recipe is her task's** (kitchen_recipes says so: "keep that one" had gone to home_kitchen,
 > which starts cooking, and was refused).
 >
