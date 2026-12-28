@@ -1,5 +1,8 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.4 (2026-12-28): kitchen_keep with nothing read names the way** (find one with web_search, read its page with
+> kitchen_page, then keep it: a task that called kitchen_keep first gave up on "read its page first").
+>
 > **0.6.3 (2026-12-28): a site that refuses programs** (kitchen_page on 401, 402, 403 or 429 tells her task the site
 > does not let a program read its pages and to take another result's page, from another site; a task given only "the
 > page answered 403" gave up on the first result).

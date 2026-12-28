@@ -12,7 +12,7 @@ name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
 targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
-version: 0.6.3
+version: 0.6.4
 line: "a home kitchen out of the box: what is in and what runs low, one shopping list, recipes kept from a page and cooked step by step, a calorie estimate; nothing to host"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -45,7 +45,7 @@ module:                         # a WASM module in Nina's own process, on her co
       description: "A recipe from a page's address (typed by the person, never spoken): the page's own recipe (schema.org), held to keep. A page with no recipe on it is refused: say so."
       input_schema: {type: object, properties: {url: {type: string, description: "the page's address, http(s)"}}, required: [url]}
     - name: kitchen_keep
-      description: "Keep the recipe last read from a page (kitchen_page), when the person asks to keep it."
+      description: "Keep the recipe last read from a page (kitchen_page), when the person asks to keep it. Nothing read yet: find a recipe page with web_search and read it with kitchen_page first."
       input_schema: {type: object, properties: {}}
     - name: kitchen_forget
       description: "Forget a kept recipe, when the person asks."

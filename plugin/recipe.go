@@ -299,7 +299,7 @@ func (p *Plugin) keep(args []byte) error {
 		return err
 	}
 	if last == nil {
-		return errors.New("no recipe read to keep: read its page first (kitchen_page)")
+		return errors.New("no recipe read to keep: find one first (web_search for recipe pages), read a result's page (kitchen_page with its url), then keep it")
 	}
 	for _, r := range kept {
 		if r.link == last.link {
