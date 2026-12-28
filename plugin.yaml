@@ -12,7 +12,7 @@ name: kitchen
 kind: full                      # its tools are her tasks', and its own rules a card of hers (module.package)
 category: skills/home
 targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
-version: 0.6.4
+version: 0.6.5
 line: "a home kitchen out of the box: what is in and what runs low, one shopping list, recipes kept from a page and cooked step by step, a calorie estimate; nothing to host"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md)
   wasm: nina-kitchen.wasm  # its release carries nina-kitchen.wasm
@@ -35,7 +35,7 @@ module:                         # a WASM module in Nina's own process, on her co
       input_schema: {type: object, properties: {list: {type: string, description: "the list's id"}, item: {type: string, description: "the item's id from kitchen_items"}}, required: [list, item]}
     - name: kitchen_recipes
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)
-      description: "The recipes the person kept, by words (a dish, an ingredient, a cuisine; none: all): id, name, minutes, the page's link. None kept yet: find one with a web search for recipe pages, read one with kitchen_page, keep it with kitchen_keep when the person wants it."
+      description: "The recipes the person kept, by words (a dish, an ingredient, a cuisine; none: all): id, name, minutes, the page's link. None kept yet: find one with a web search for recipe pages, read one with kitchen_page, keep it with kitchen_keep when the person wants it. Keeping or reading a recipe is her task's (kitchen_page, kitchen_keep): when the person asks to keep one, hand it to her task, never to home_kitchen, which starts cooking."
       input_schema: {type: object, properties: {words: {type: string}, top: {type: integer, description: "how many (5; at most 20)"}}}
     - name: kitchen_recipe
       read: true          # her voice's own read, no task (nina-live app/pluginreads.go)

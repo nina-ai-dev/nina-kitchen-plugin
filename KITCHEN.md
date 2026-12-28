@@ -1,5 +1,8 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.5 (2026-12-28): keeping a recipe is her task's** (kitchen_recipes says so: "keep that one" had gone to home_kitchen,
+> which starts cooking, and was refused).
+>
 > **0.6.4 (2026-12-28): kitchen_keep with nothing read names the way** (find one with web_search, read its page with
 > kitchen_page, then keep it: a task that called kitchen_keep first gave up on "read its page first").
 >
