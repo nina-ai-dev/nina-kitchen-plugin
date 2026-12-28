@@ -1,5 +1,9 @@
 # The kitchen plugin: a design (2026-12-10, for review; nothing renamed, nothing released)
 
+> **0.6.3 (2026-12-28): a site that refuses programs** (kitchen_page on 401, 402, 403 or 429 tells her task the site
+> does not let a program read its pages and to take another result's page, from another site; a task given only "the
+> page answered 403" gave up on the first result).
+>
 > **0.6.2 (2026-12-20): her stock found by where food is kept** (kitchen_stock names the pantry, cupboard, fridge and
 > freezer: "what do we have in the pantry" had gone to the home's rooms).
 >

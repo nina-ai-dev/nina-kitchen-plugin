@@ -31,12 +31,15 @@ func (p *Plugin) page(args []byte) error {
 	if err != nil {
 		return errors.New("the page did not answer: " + err.Error())
 	}
+	if st == 401 || st == 402 || st == 403 || st == 429 { // a site that refuses programs: another site's page will do
+		return errors.New("the page answered " + strconv.Itoa(st) + ": " + hostOf(u) + " does not let a program read its pages; take another result's page, from another site")
+	}
 	if st < 200 || st > 299 {
 		return errors.New("the page answered " + strconv.Itoa(st))
 	}
 	r, ok := p.ldRecipe(p.buf[:n])
 	if !ok {
-		return errors.New("that page has no recipe I can read (no schema.org Recipe on it)")
+		return errors.New("that page has no recipe I can read (no schema.org Recipe on it); take another result's page")
 	}
 	r.link = u
 	kept, _, err := p.loadRecipes()

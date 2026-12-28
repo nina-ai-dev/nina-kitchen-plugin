@@ -252,6 +252,11 @@ func TestARecipePageReadAndKept(t *testing.T) {
 	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "https://pages.test/blog"}`)); err == nil || !strings.Contains(err.Error(), "no recipe I can read") {
 		t.Errorf("CONTROL: a page with no recipe: %v", err)
 	}
+	s.code = 403 // a site that refuses programs: the task is told to take another site's page
+	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "https://pages.test/bean-soup"}`)); err == nil || !strings.Contains(err.Error(), "take another result's page, from another site") {
+		t.Errorf("CONTROL: a site refusing programs: %v", err)
+	}
+	s.code = 0
 	n := len(s.reqs)
 	if _, err := p.Tool(context.Background(), []byte("kitchen_page"), []byte(`{"url": "file:///etc/passwd"}`)); err == nil || len(s.reqs) != n {
 		t.Errorf("CONTROL: not an http address: %v, %v", err, s.reqs[n:])
